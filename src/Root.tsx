@@ -1,47 +1,39 @@
-import "./index.css";
-import { Composition } from "remotion";
-import { HelloWorld, myCompSchema } from "./HelloWorld";
-import { Logo, myCompSchema2 } from "./HelloWorld/Logo";
+import "./index.css"
+import { Composition } from "remotion"
+import { MyComposition } from "./Composition"
+import { useMemo } from "react"
+import { formatMessagesAndCountLines, groupMessages, scheduleMessages } from "./functions"
+import { MESSAGES } from "./Messages"
 
-// Each <Composition> is an entry in the sidebar!
+const FPS = 30
+const MAX_CHARS_PER_LINE = 34
+const MAX_LINES_PER_SCENE = 14
 
 export const RemotionRoot: React.FC = () => {
-  return (
-    <>
-      <Composition
-        // You can take the "id" to render a video:
-        // npx remotion render HelloWorld
-        id="HelloWorld"
-        component={HelloWorld}
-        durationInFrames={150}
-        fps={30}
-        width={1920}
-        height={1080}
-        // You can override these props for each render:
-        // https://www.remotion.dev/docs/parametrized-rendering
-        schema={myCompSchema}
-        defaultProps={{
-          titleText: "Welcome to Remotion",
-          titleColor: "#000000",
-          logoColor1: "#91EAE4",
-          logoColor2: "#86A8E7",
-        }}
-      />
+  const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = useMemo(() => {
+    const formattedMessages = formatMessagesAndCountLines(MESSAGES, MAX_CHARS_PER_LINE)
+    const groupedMessages = groupMessages(formattedMessages, MAX_LINES_PER_SCENE)
+    const scheduledGroups = groupedMessages.map((group) => scheduleMessages(group, FPS))
+    const sequenceDurationsInFrames = groupedMessages.map((group) =>
+      group.reduce((sum, msg) => sum + Math.round(msg.durationInSec * FPS), 0)
+    )
+    const totalFrames = sequenceDurationsInFrames.reduce(
+      (sum, frameCount) => sum + frameCount,
+      0
+    )
 
-      {/* Mount any React component to make it show up in the sidebar and work on it individually! */}
-      <Composition
-        id="OnlyLogo"
-        component={Logo}
-        durationInFrames={150}
-        fps={30}
-        width={1920}
-        height={1080}
-        schema={myCompSchema2}
-        defaultProps={{
-          logoColor1: "#91dAE2" as const,
-          logoColor2: "#86A8E7" as const,
-        }}
-      />
-    </>
-  );
-};
+    return { scheduledGroups, sequenceDurationsInFrames, totalFrames }
+  }, [])
+
+  return (
+    <Composition
+      id="MyComp"
+      component={MyComposition}
+      defaultProps={{ scheduledGroups, sequenceDurationsInFrames }}
+      durationInFrames={totalFrames}
+      fps={FPS}
+      width={1080}
+      height={1920}
+    />
+  )
+}

@@ -1,0 +1,51 @@
+import { OffthreadVideo, staticFile, AbsoluteFill, Series } from "remotion"
+import { MessageList } from "./MessageList"
+import { Header } from "./Header"
+
+const CHAT_SCREEN_WIDTH = 864 // 0.8 * 1080
+const CHAT_SCREEN_START_Y = 284 // random
+
+export const MyComposition: React.FC<{
+  scheduledGroups: any[]
+  sequenceDurationsInFrames: number[]
+}> = ({ scheduledGroups, sequenceDurationsInFrames }) => {
+  return (
+    <AbsoluteFill>
+      {/* Background video */}
+      <AbsoluteFill>
+        <OffthreadVideo
+          src={staticFile("subway-surfers.mp4")}
+          muted
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      </AbsoluteFill>
+
+      {/* Chat screen */}
+      <AbsoluteFill>
+        <div className="flex items-center justify-center">
+          <div
+            style={{
+              marginTop: CHAT_SCREEN_START_Y,
+              width: CHAT_SCREEN_WIDTH
+            }}
+            className="bg-black rounded-3xl relative"
+          >
+            <Header />
+
+            <Series>
+              {scheduledGroups.map((scheduledGroup, i) => (
+                <Series.Sequence
+                  key={`scene-${i}`}
+                  durationInFrames={sequenceDurationsInFrames[i]}
+                  layout="none"
+                >
+                  <MessageList scheduledMessages={scheduledGroup} />
+                </Series.Sequence>
+              ))}
+            </Series>
+          </div>
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  )
+}
