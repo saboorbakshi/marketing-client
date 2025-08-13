@@ -1,5 +1,5 @@
 import { ScheduledMessage } from "./MessageList"
-import { MessageDetails } from "./Messages"
+import { MessageDetails } from "./data"
 
 export function formatMessagesAndCountLines(messages: MessageDetails[], maxLength: number) {
   return messages.map((msg) => {

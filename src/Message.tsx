@@ -1,8 +1,8 @@
 import React from "react"
 
 export enum MessageRole {
-  Send = "send",
-  Receive = "receive"
+  Sender = "sender",
+  Receiver = "receiver"
 }
 
 export type MessageProps = {
@@ -11,7 +11,7 @@ export type MessageProps = {
 }
 
 export const Message: React.FC<MessageProps> = ({ role, content }) => {
-  const isSend = role === MessageRole.Send
+  const isSend = role === MessageRole.Sender
 
   return (
     <div className={`w-full flex ${isSend ? "justify-end" : "justify-start"} mt-3`}>

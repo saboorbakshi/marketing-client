@@ -2,8 +2,8 @@ import "./index.css"
 import { Composition } from "remotion"
 import { MyComposition } from "./Composition"
 import { useMemo } from "react"
-import { formatMessagesAndCountLines, groupMessages, scheduleMessages } from "./functions"
-import { MESSAGES } from "./Messages"
+import { formatMessagesAndCountLines, groupMessages, scheduleMessages } from "./helpers"
+import { MESSAGES } from "./data"
 
 const FPS = 30
 const MAX_CHARS_PER_LINE = 34
