@@ -1,12 +1,12 @@
 import { OffthreadVideo, staticFile, AbsoluteFill, Series } from "remotion"
-import { MessageList } from "./MessageList"
+import { MessageList, type ScheduledMessage } from "./MessageList"
 import { Header } from "./Header"
 
 const CHAT_SCREEN_WIDTH = 864 // 0.8 * 1080
 const CHAT_SCREEN_START_Y = 284 // random
 
-export const MyComposition: React.FC<{
-  scheduledGroups: any[]
+export const Main: React.FC<{
+  scheduledGroups: ScheduledMessage[][]
   sequenceDurationsInFrames: number[]
 }> = ({ scheduledGroups, sequenceDurationsInFrames }) => {
   return (

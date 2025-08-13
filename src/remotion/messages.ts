@@ -1,4 +1,4 @@
-import { MessageProps, MessageRole } from "./Message"
+import { MessageProps, MessageRole } from "./Composition/Message"
 
 export type MessageDetails = MessageProps & {
   durationInSec: number

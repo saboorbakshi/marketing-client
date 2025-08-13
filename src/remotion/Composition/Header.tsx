@@ -1,4 +1,4 @@
-import { staticFile } from "remotion"
+import { staticFile, Img } from "remotion"
 
 const Icon: React.FC<{ src: string; size?: number; rounded?: boolean }> = ({
   src,
@@ -6,7 +6,7 @@ const Icon: React.FC<{ src: string; size?: number; rounded?: boolean }> = ({
   rounded = false
 }) => {
   return (
-    <img
+    <Img
       src={staticFile(src)}
       className={rounded ? "rounded-full" : ""}
       style={{ width: size, height: size }}

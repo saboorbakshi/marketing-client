@@ -1,9 +1,9 @@
-import "./index.css"
+import "../../styles/global.css"
 import { Composition } from "remotion"
-import { MyComposition } from "./Composition"
+import { Main } from "./Composition/Main"
 import { useMemo } from "react"
 import { formatMessagesAndCountLines, groupMessages, scheduleMessages } from "./helpers"
-import { MESSAGES } from "./data"
+import { MESSAGES } from "./messages"
 
 const FPS = 30
 const MAX_CHARS_PER_LINE = 34
@@ -27,8 +27,8 @@ export const RemotionRoot: React.FC = () => {
 
   return (
     <Composition
-      id="MyComp"
-      component={MyComposition}
+      id="Main"
+      component={Main}
       defaultProps={{ scheduledGroups, sequenceDurationsInFrames }}
       durationInFrames={totalFrames}
       fps={FPS}
