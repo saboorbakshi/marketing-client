@@ -1,4 +1,5 @@
 import { ScheduledMessage } from "../src/remotion/Composition/MessageList"
+import { MAX_CHARS_PER_LINE, MAX_LINES_PER_SCENE, FPS } from "../constants/videoConfig"
 import { MessageDetails } from "../data/messages"
 
 export function formatMessagesAndCountLines(messages: MessageDetails[], maxLength: number) {
@@ -59,4 +60,16 @@ export function scheduleMessages(messages: MessageDetails[], fps: number): Sched
     elapsedFrames += durationInFrames
     return { role: msg.role, content: msg.content, startFrame }
   })
+}
+
+export function computeInputParameters(messages: MessageDetails[]) {
+  const formattedMessages = formatMessagesAndCountLines(messages, MAX_CHARS_PER_LINE)
+  const groupedMessages = groupMessages(formattedMessages, MAX_LINES_PER_SCENE)
+  const scheduledGroups = groupedMessages.map((group) => scheduleMessages(group, FPS))
+  const sequenceDurationsInFrames = groupedMessages.map((group) =>
+    group.reduce((sum, msg) => sum + Math.round(msg.durationInSec * FPS), 0)
+  )
+  const totalFrames = sequenceDurationsInFrames.reduce((sum, frameCount) => sum + frameCount, 0)
+
+  return { scheduledGroups, sequenceDurationsInFrames, totalFrames }
 }
