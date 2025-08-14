@@ -16,7 +16,7 @@ const Icon: React.FC<{ src: string; size?: number; rounded?: boolean }> = ({
 
 export const Header: React.FC = () => {
   return (
-    <div className="w-full flex justify-between items-center p-4 bg-[#212121] rounded-t-3xl">
+    <div className="w-full flex justify-between items-center px-4 py-6 bg-[#212121]">
       <div className="flex items-center gap-4">
         <Icon src="/icons/chevron-left.svg" />
         <Icon src="/wife.jpg" size={72} rounded />

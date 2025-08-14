@@ -1,11 +1,13 @@
-import "../../styles/global.css"
+import "../../styles/globals.css"
 import { Composition } from "remotion"
 import { Main } from "./Composition/Main"
 import { useMemo } from "react"
-import { formatMessagesAndCountLines, groupMessages, scheduleMessages } from "./helpers"
-import { MESSAGES } from "./messages"
+import { formatMessagesAndCountLines, groupMessages, scheduleMessages } from "../../lib/helpers"
+import { MESSAGES } from "../../data/messages"
 
 const FPS = 30
+const VIDEO_WIDTH = 1080
+const VIDEO_HEIGHT = 1920
 const MAX_CHARS_PER_LINE = 34
 const MAX_LINES_PER_SCENE = 14
 
@@ -32,8 +34,8 @@ export const RemotionRoot: React.FC = () => {
       defaultProps={{ scheduledGroups, sequenceDurationsInFrames }}
       durationInFrames={totalFrames}
       fps={FPS}
-      width={1080}
-      height={1920}
+      width={VIDEO_WIDTH}
+      height={VIDEO_HEIGHT}
     />
   )
 }

@@ -1,5 +1,5 @@
-import { ScheduledMessage } from "./Composition/MessageList"
-import { MessageDetails } from "./messages"
+import { ScheduledMessage } from "../src/remotion/Composition/MessageList"
+import { MessageDetails } from "../data/messages"
 
 export function formatMessagesAndCountLines(messages: MessageDetails[], maxLength: number) {
   return messages.map((msg) => {

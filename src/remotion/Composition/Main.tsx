@@ -2,7 +2,7 @@ import { OffthreadVideo, staticFile, AbsoluteFill, Series } from "remotion"
 import { MessageList, type ScheduledMessage } from "./MessageList"
 import { Header } from "./Header"
 
-const CHAT_SCREEN_WIDTH = 864 // 0.8 * 1080
+const CHAT_SCREEN_WIDTH = 810 // 0.75 * 1080
 const CHAT_SCREEN_START_Y = 284 // random
 
 export const Main: React.FC<{
@@ -28,7 +28,7 @@ export const Main: React.FC<{
               marginTop: CHAT_SCREEN_START_Y,
               width: CHAT_SCREEN_WIDTH
             }}
-            className="bg-black rounded-3xl relative"
+            className="bg-[#111] relative"
           >
             <Header />
 

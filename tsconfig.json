@@ -1,13 +1,15 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    },
     "target": "ES2018",
     "module": "commonjs",
     "jsx": "preserve",
     "strict": true,
     "noEmit": true,
-    "lib": [
-      "es2015"
-    ],
+    "lib": ["es2015"],
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
@@ -23,13 +25,6 @@
       }
     ]
   },
-  "exclude": [
-    "remotion.config.ts"
-  ],
-  "include": [
-    "next-env.d.ts",
-    ".next/types/**/*.ts",
-    "**/*.ts",
-    "**/*.tsx"
-  ]
+  "exclude": ["remotion.config.ts", "remotion/**"],
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx"]
 }
