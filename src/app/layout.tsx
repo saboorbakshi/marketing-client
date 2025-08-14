@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AppSidebar />
           <div className="w-full flex flex-col">
             <Navbar />
-            <main className="mt-[var(--navbar-height)]">{children}</main>
+            <main className="mt-[var(--navbar-height)] flex flex-1">{children}</main>
           </div>
         </SidebarProvider>
       </body>

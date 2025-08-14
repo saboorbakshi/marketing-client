@@ -10,7 +10,7 @@ export const Main: React.FC<{
   sequenceDurationsInFrames: number[]
 }> = ({ scheduledGroups, sequenceDurationsInFrames }) => {
   return (
-    <AbsoluteFill>
+    <AbsoluteFill className="font-sans">
       {/* Background video */}
       <AbsoluteFill>
         <OffthreadVideo
