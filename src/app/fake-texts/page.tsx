@@ -11,6 +11,7 @@ import Background from "./background"
 import { gameplays } from "@/constants/gameplays"
 import { AudioOptions } from "@/components/AudioOptions"
 import { maleVoices, femaleVoices } from "@/constants/voices"
+import { Chat } from "./chat"
 
 export default function Page() {
   const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = useMemo(
@@ -26,15 +27,17 @@ export default function Page() {
     <div className="w-full flex">
       {/* Left column */}
       <div className="flex flex-col h-dvh w-[65%] border-r border-sidebar-border">
-        <Tabs defaultValue="chat" className="flex h-full min-h-0 flex-col gap-0">
+        <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
           <TabsList className="h-[var(--navbar-height)] w-full shrink-0">
-            <TabsTrigger value="chat">Chat</TabsTrigger>
+            <TabsTrigger value="prompt">Chat</TabsTrigger>
             <TabsTrigger value="background">Background</TabsTrigger>
             <TabsTrigger value="audio">Audio</TabsTrigger>
           </TabsList>
 
           <div className="flex-1 min-h-0">
-            <TabsContent value="chat" className="h-full overflow-auto"></TabsContent>
+            <TabsContent value="prompt" className="h-full overflow-auto">
+              <Chat></Chat>
+            </TabsContent>
 
             <TabsContent value="background" className="h-full overflow-auto">
               <Background

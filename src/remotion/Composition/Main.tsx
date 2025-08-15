@@ -19,8 +19,8 @@ export const Main: React.FC<{
           src={gameplays[selectedVideoIndex].src}
           muted
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
-      </AbsoluteFill>
+      />
+    </AbsoluteFill>
 
       {/* Chat screen */}
       <AbsoluteFill>

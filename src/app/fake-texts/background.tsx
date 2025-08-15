@@ -1,6 +1,6 @@
 "use client"
 
-import VideoCard, { Video } from "./VideoCard"
+import VideoCard, { Video } from "../../../components/VideoCard"
 
 interface BackgroundProps {
   gameplays: Video[]
