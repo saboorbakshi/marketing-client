@@ -3,10 +3,11 @@
 import { useMemo } from "react"
 import { computeInputParameters } from "../../../lib/helpers"
 import { MESSAGES } from "../../../data/messages"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import { RemotionPlayer } from "@/components/RemotionPlayer"
 import { Button } from "@/components/ui/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 export default function Page() {
   const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = useMemo(
@@ -15,67 +16,67 @@ export default function Page() {
   )
 
   return (
-    <div className="grid w-full grid-cols-[1fr_23rem_23rem] h-[calc(100vh-var(--navbar-height))]">
+    <div className="w-full flex">
       {/* Left column */}
-      <div className="flex flex-col border-r border-sidebar-border p-4">
-        {/* Whatever content up top */}
-        <div className="flex-1 min-h-0 overflow-auto"></div>
+      <div className="flex flex-col h-dvh w-3/5 border-r border-sidebar-border">
+        {/* padding wrapper must allow shrinking */}
+        <div className="flex-1 min-h-0 px-0">
+          <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
+            {/* fixed-height tab list */}
+            <TabsList className="h-[var(--navbar-height)] w-full shrink-0">
+              <TabsTrigger value="prompt">Prompt</TabsTrigger>
+              <TabsTrigger value="background">Background</TabsTrigger>
+              <TabsTrigger value="audio">Audio</TabsTrigger>
+            </TabsList>
 
-        {/* Bottom buttons aligned with others */}
-        <div className="mt-4 flex gap-2">
-          <Button size="lg" className="flex-1">
-            Generate
+            {/* content area must be allowed to shrink */}
+            <div className="flex-1 min-h-0">
+              <TabsContent value="prompt" className="flex h-full min-h-0 flex-col p-0">
+                {/* Scrollable area */}
+                <ScrollArea className="flex-1 overflow-hidden">
+                  <div className="space-y-4 p-2">
+                    {[...Array(10)].map((_, i) => (
+                      <div key={i} className="text-9xl">
+                        Prompt
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </TabsContent>
+
+              <TabsContent value="background" className="h-full overflow-auto">
+                <div>Background</div>
+              </TabsContent>
+
+              <TabsContent value="audio" className="h-full overflow-auto">
+                <div>Audio</div>
+              </TabsContent>
+            </div>
+          </Tabs>
+        </div>
+
+        {/* Buttons pinned to the bottom of the column */}
+        <div className="flex gap-4 p-4 border-t border-sidebar-border bg-background">
+          <Button variant="secondary" size="lg" className="flex-1">
+            Randomize
           </Button>
           <Button size="lg" className="flex-1">
-            Preview Text
+            Preview
           </Button>
         </div>
       </div>
 
-      {/* Middle column */}
-      <div className="flex flex-col border-r border-sidebar-border p-4">
-        <Tabs defaultValue="english" className="flex flex-col flex-1 gap-4">
-          <TabsList className="w-full">
-            <TabsTrigger value="english">English</TabsTrigger>
-            <TabsTrigger value="arabic">Arabic</TabsTrigger>
-          </TabsList>
-          <TabsContent value="english" className="flex-1">
-            <div className="w-full aspect-[1080/1920] bg-gray-100" />
-          </TabsContent>
-          <TabsContent value="arabic" className="flex-1">
-            <div className="w-full aspect-[1080/1920] bg-gray-100" />
-          </TabsContent>
-        </Tabs>
-
-        <Button size="lg" className="w-full mt-4">
-          Preview Video
-        </Button>
-      </div>
-
       {/* Right column */}
-      <div className="flex flex-col border-r border-sidebar-border p-4">
-        <Tabs defaultValue="english" className="flex-1 flex flex-col gap-4">
-          <TabsList className="w-full">
-            <TabsTrigger value="english">English</TabsTrigger>
-            <TabsTrigger value="arabic">Arabic</TabsTrigger>
-          </TabsList>
-          <TabsContent value="english" className="flex-1">
-            <RemotionPlayer
-              inputProps={{ scheduledGroups, sequenceDurationsInFrames }}
-              durationInFrames={totalFrames}
-            />
-          </TabsContent>
-          <TabsContent value="arabic" className="flex-1">
-            <RemotionPlayer
-              inputProps={{ scheduledGroups, sequenceDurationsInFrames }}
-              durationInFrames={totalFrames}
-            />
-          </TabsContent>
-        </Tabs>
-
-        <Button size="lg" className="w-full mt-4">
-          Download Arabic Video
-        </Button>
+      <div className="flex flex-col w-2/5 items-center pt-[var(--navbar-height)]">
+        <div className="w-[70%]">
+          <RemotionPlayer
+            inputProps={{ scheduledGroups, sequenceDurationsInFrames }}
+            durationInFrames={totalFrames}
+          />
+          <Button size="lg" className="w-full mt-4">
+            Download Video
+          </Button>
+        </div>
       </div>
     </div>
   )

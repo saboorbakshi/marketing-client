@@ -22,13 +22,13 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="h-[var(--navbar-height)] border-b-1 flex justify-center p-4">
+      <SidebarHeader className="h-[var(--navbar-height)] flex justify-center px-4">
         <Image src="/logo.png" alt="Logo" width={24} height={24} />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup className="p-4">
+        <SidebarGroup className="p-0">
           <SidebarGroupContent>
-            <SidebarMenu className="gap-2">
+            <SidebarMenu className="gap-0">
               {items.map((item) => {
                 const isActive = pathname === item.href
                 return (
