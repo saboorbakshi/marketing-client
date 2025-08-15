@@ -9,6 +9,7 @@ interface RemotionPlayerProps {
   inputProps: {
     scheduledGroups: ScheduledMessage[][]
     sequenceDurationsInFrames: number[]
+    selectedVideoIndex: number
   }
   durationInFrames: number
 }

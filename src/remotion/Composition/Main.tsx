@@ -1,6 +1,7 @@
-import { OffthreadVideo, staticFile, AbsoluteFill, Series } from "remotion"
+import { OffthreadVideo, AbsoluteFill, Series } from "remotion"
 import { MessageList, type ScheduledMessage } from "./MessageList"
 import { Header } from "./Header"
+import { gameplays } from "@/constants/gameplays"
 
 const CHAT_SCREEN_WIDTH = 810 // 0.75 * 1080
 const CHAT_SCREEN_START_Y = 284 // random
@@ -8,13 +9,14 @@ const CHAT_SCREEN_START_Y = 284 // random
 export const Main: React.FC<{
   scheduledGroups: ScheduledMessage[][]
   sequenceDurationsInFrames: number[]
-}> = ({ scheduledGroups, sequenceDurationsInFrames }) => {
+  selectedVideoIndex: number
+}> = ({ scheduledGroups, sequenceDurationsInFrames, selectedVideoIndex }) => {
   return (
     <AbsoluteFill className="font-sans">
       {/* Background video */}
       <AbsoluteFill>
         <OffthreadVideo
-          src={staticFile("subway-surfers.mp4")}
+          src={gameplays[selectedVideoIndex].src}
           muted
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />

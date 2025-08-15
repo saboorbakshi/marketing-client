@@ -74,10 +74,10 @@ export default function Page() {
       </div>
 
       {/* Right column */}
-      <div className="flex flex-col w-2/5 items-center pt-[var(--navbar-height)]">
-        <div className="w-[70%]">
+      <div className="flex flex-col w-2/5 items-center justify-center">
+        <div className="w-[65%]">
           <RemotionPlayer
-            inputProps={{ scheduledGroups, sequenceDurationsInFrames }}
+            inputProps={{ scheduledGroups, sequenceDurationsInFrames, selectedVideoIndex }}
             durationInFrames={totalFrames}
           />
           <Button size="lg" className="w-full mt-4">
