@@ -35,7 +35,7 @@ export function Chat() {
   return (
     <div className="grid grid-cols-2 p-8 gap-8">
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-4">
           <img
             src={photoUrl}
             alt="Profile picture"
