@@ -25,7 +25,7 @@ export default function Page() {
   return (
     <div className="w-full flex">
       {/* Left column */}
-      <div className="flex flex-col h-dvh w-3/5 border-r border-sidebar-border">
+      <div className="flex flex-col h-dvh w-[65%] border-r border-sidebar-border">
         <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
           <TabsList className="h-[var(--navbar-height)] w-full shrink-0">
             <TabsTrigger value="prompt">Prompt</TabsTrigger>
@@ -74,8 +74,8 @@ export default function Page() {
       </div>
 
       {/* Right column */}
-      <div className="flex flex-col w-2/5 items-center justify-center">
-        <div className="w-[65%]">
+      <div className="flex flex-col w-[35%] items-center justify-center">
+        <div className="w-[80%]">
           <RemotionPlayer
             inputProps={{ scheduledGroups, sequenceDurationsInFrames, selectedVideoIndex }}
             durationInFrames={totalFrames}

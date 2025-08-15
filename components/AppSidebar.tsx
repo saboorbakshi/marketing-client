@@ -23,7 +23,7 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="h-[var(--navbar-height)] flex justify-center px-4">
-        <Image src="/logo.png" alt="Logo" width={24} height={24} />
+        <h1 className="font-medium">Marketing Engine</h1>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="p-0">
