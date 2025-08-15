@@ -26,15 +26,15 @@ export default function Page() {
     <div className="w-full flex">
       {/* Left column */}
       <div className="flex flex-col h-dvh w-[65%] border-r border-sidebar-border">
-        <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
+        <Tabs defaultValue="chat" className="flex h-full min-h-0 flex-col gap-0">
           <TabsList className="h-[var(--navbar-height)] w-full shrink-0">
-            <TabsTrigger value="prompt">Prompt</TabsTrigger>
+            <TabsTrigger value="chat">Chat</TabsTrigger>
             <TabsTrigger value="background">Background</TabsTrigger>
             <TabsTrigger value="audio">Audio</TabsTrigger>
           </TabsList>
 
           <div className="flex-1 min-h-0">
-            <TabsContent value="prompt" className="h-full overflow-auto"></TabsContent>
+            <TabsContent value="chat" className="h-full overflow-auto"></TabsContent>
 
             <TabsContent value="background" className="h-full overflow-auto">
               <Background
@@ -75,7 +75,7 @@ export default function Page() {
 
       {/* Right column */}
       <div className="flex flex-col w-[35%] items-center justify-center">
-        <div className="w-[80%]">
+        <div className="w-[75%]">
           <RemotionPlayer
             inputProps={{ scheduledGroups, sequenceDurationsInFrames, selectedVideoIndex }}
             durationInFrames={totalFrames}
