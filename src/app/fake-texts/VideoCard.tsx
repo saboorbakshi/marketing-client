@@ -31,19 +31,14 @@ export default function VideoCard({ video, isSelected = false, onSelect }: Video
 
   return (
     <div
-      className={`border-2 relative w-full overflow-hidden cursor-pointer ${isSelected ? "border-blue-500" : "border-transparent"}`}
+      className={`relative w-full overflow-hidden cursor-pointer ${isSelected ? "outline-3 outline-offset-3 outline-black" : ""}`}
       style={{ aspectRatio: "1080/1920" }}
       onPointerEnter={() => setHovering(true)}
       onPointerLeave={() => setHovering(false)}
       onClick={onSelect}
     >
       {/* Thumbnail (always visible underneath) */}
-      <Image
-        src={video.thumbnailSrc}
-        alt="Video thumbnail"
-        fill
-        className="object-cover"
-      />
+      <Image src={video.thumbnailSrc} alt="Video thumbnail" fill className="object-cover" />
 
       {/* Video overlay */}
       <video
