@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { computeInputParameters } from "../../../lib/helpers"
 import { MESSAGES } from "../../../data/messages"
 
@@ -8,6 +8,8 @@ import { RemotionPlayer } from "@/components/RemotionPlayer"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import Background from "./background"
+import { gameplays } from "@/constants/gameplays"
 
 export default function Page() {
   const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = useMemo(
@@ -15,6 +17,12 @@ export default function Page() {
     []
   )
 
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
+
+  const handleVideoSelect = (index: number) => {
+    setSelectedVideoIndex(index)
+  }
+  
   return (
     <div className="w-full flex">
       {/* Left column */}
@@ -45,7 +53,11 @@ export default function Page() {
               </TabsContent>
 
               <TabsContent value="background" className="h-full overflow-auto">
-                <div>Background</div>
+                <Background
+                  gameplays={gameplays}
+                  selectedVideoIndex={selectedVideoIndex}
+                  handleVideoSelect={handleVideoSelect}
+                ></Background>
               </TabsContent>
 
               <TabsContent value="audio" className="h-full overflow-auto">
