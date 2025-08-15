@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import Background from "./background"
 import { gameplays } from "@/constants/gameplays"
 import { AudioOptions } from "@/components/AudioOptions"
+import { maleVoices, femaleVoices } from "@/constants/voices"
 
 export default function Page() {
   const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = useMemo(
@@ -47,15 +48,15 @@ export default function Page() {
               <div className="flex flex-col gap-12 p-8">
                 <AudioOptions
                   title="Male voice"
-                  options={["Ash", "Onyx"]}
-                  selectedOption={selectedMaleVoice}
-                  onSelectOption={setSelectedMaleVoice}
+                  voices={maleVoices}
+                  selectedVoice={selectedMaleVoice}
+                  onSelectVoice={setSelectedMaleVoice}
                 />
                 <AudioOptions
                   title="Female voice"
-                  options={["Coral", "Nova", "Sage"]}
-                  selectedOption={selectedFemaleVoice}
-                  onSelectOption={setSelectedFemaleVoice}
+                  voices={femaleVoices}
+                  selectedVoice={selectedFemaleVoice}
+                  onSelectVoice={setSelectedFemaleVoice}
                 />
               </div>
             </TabsContent>

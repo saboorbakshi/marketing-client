@@ -2,11 +2,13 @@ import { cn } from "@/lib/utils"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 
+const IMG_SIZE = 20
+
 type AudioOptionProps = {
   label: string
   isSelected: boolean
   onClick: () => void
-  audioSrc?: string
+  audioSrc: string
 }
 
 export function AudioOption({ label, isSelected, onClick, audioSrc }: AudioOptionProps) {
@@ -54,9 +56,7 @@ export function AudioOption({ label, isSelected, onClick, audioSrc }: AudioOptio
       onClick={onClick}
       className={cn(
         "bg-transparent border p-3 flex justify-between items-center cursor-pointer transition-colors",
-        isSelected
-          ? "border-black text-foreground"
-          : "text-muted-foreground hover:bg-sidebar-accent"
+        isSelected ? "border-black text-foreground" : "text-muted-foreground hover:bg-accent"
       )}
     >
       <div>{label}</div>
@@ -71,16 +71,16 @@ export function AudioOption({ label, isSelected, onClick, audioSrc }: AudioOptio
       >
         <Image
           src={`/icons/${base}-black.svg`}
-          alt={isPlaying ? "Pause" : "Play"}
-          width={20}
-          height={20}
+          alt={base}
+          width={IMG_SIZE}
+          height={IMG_SIZE}
           className="block group-hover:hidden"
         />
         <Image
           src={`/icons/${base}-white.svg`}
-          alt={isPlaying ? "Pause" : "Play"}
-          width={20}
-          height={20}
+          alt={base}
+          width={IMG_SIZE}
+          height={IMG_SIZE}
           className="hidden group-hover:block"
         />
       </button>
