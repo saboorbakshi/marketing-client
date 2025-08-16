@@ -1,9 +1,11 @@
 "use client"
 
-import { Player } from "@remotion/player"
+import { Player, RenderPlayPauseButton, RenderMuteButton } from "@remotion/player"
 import { Main } from "../src/remotion/Composition/Main"
 import { VIDEO_WIDTH, VIDEO_HEIGHT, FPS } from "../constants/videoConfig"
 import { ScheduledMessage } from "../src/remotion/Composition/MessageList"
+import { useCallback } from "react"
+import Image from "next/image"
 
 interface RemotionPlayerProps {
   inputProps: {
@@ -20,6 +22,28 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
   inputProps,
   durationInFrames
 }) => {
+  const renderPlayPauseButton: RenderPlayPauseButton = useCallback(
+    ({ playing, isBuffering }) => {
+      if (playing && isBuffering) {
+        return <Image src="/icons/play.svg" alt="check" width={24} height={24} />
+      }
+      if (playing) {
+        return <Image src="/icons/play-white.svg" alt="check" width={24} height={24} />
+      }
+      return <Image src="/icons/pause-white.svg" alt="check" width={24} height={24} />
+    },
+    []
+  )
+
+  const renderMuteButton: RenderMuteButton = useCallback(({ muted, volume }) => {
+    const isMutedOrVolumeZero = muted || volume === 0
+    if (isMutedOrVolumeZero) {
+      return <Image src="/icons/volume-off.svg" alt="check" width={24} height={24} />
+    }
+
+    return <Image src="/icons/volume-on.svg" alt="check" width={24} height={24} />
+  }, [])
+
   return (
     <Player
       component={Main}
@@ -30,6 +54,8 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
       fps={FPS}
       controls
       showVolumeControls
+      renderPlayPauseButton={renderPlayPauseButton}
+      renderMuteButton={renderMuteButton}
       style={{
         width: "100%"
       }}
