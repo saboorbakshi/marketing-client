@@ -39,7 +39,7 @@ export const Main: React.FC<{
               marginTop: CHAT_SCREEN_START_Y,
               width: CHAT_SCREEN_WIDTH
             }}
-            className="bg-[#111] relative"
+            className="bg-whatsapp relative"
           >
             <Header
               recipientName={recipients[selectedRecipientIndex].label}

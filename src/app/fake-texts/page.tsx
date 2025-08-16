@@ -31,7 +31,7 @@ export default function Page() {
       {/* Left column */}
       <div className="flex flex-col h-dvh w-[65%] border-r border-sidebar-border">
         <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
-          <TabsList className="h-[var(--navbar-height)] w-full shrink-0">
+          <TabsList className="h-navbar w-full shrink-0">
             <TabsTrigger value="prompt">Chat</TabsTrigger>
             <TabsTrigger value="background">Background</TabsTrigger>
             <TabsTrigger value="audio">Audio</TabsTrigger>

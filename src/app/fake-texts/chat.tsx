@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, useEffect } from "react"
+import { useRef, useState, useEffect, useMemo } from "react"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -15,6 +15,9 @@ import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
 import { useMessages } from "@/queries/useMessages"
 import { recipients } from "@/constants/recipients"
+import { formatMessagesAndCountLines } from "@/lib/helpers"
+import { MAX_CHARS_PER_LINE } from "@/constants/videoConfig"
+import Image from "next/image"
 
 export function Chat({
   selectedAvatarSrc,
@@ -32,6 +35,10 @@ export function Chat({
   const { data, isFetching, error, refetch } = useMessages("", "")
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const formattedMessages = useMemo(() => {
+    return formatMessagesAndCountLines(MESSAGES, MAX_CHARS_PER_LINE)
+  }, [MESSAGES])
 
   const handleGenerate = async () => {
     const result = await refetch()
@@ -56,83 +63,94 @@ export function Chat({
   const allAvatars = [...avatars, ...uploadedAvatars.map((src) => ({ src }))]
 
   return (
-    <div className="grid grid-cols-2 p-8 gap-8">
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-6 gap-4 mb-4">
-          {allAvatars.map((avatar, index) => (
-            <img
-              key={index}
-              src={avatar.src}
-              alt="Profile picture"
-              className={`w-full h-auto object-cover aspect-square rounded-full cursor-pointer ${
-                selectedAvatarSrc === avatar.src
-                  ? "outline-2 outline-offset-[2.5px] outline-black"
-                  : ""
-              }`}
-              onClick={() => onSelectAvatarSrc(avatar.src)}
+    <div className="grid grid-cols-2 p-8 gap-4">
+      <div className="w-full flex flex-col gap-4 justify-between">
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-4 gap-4 mb-2">
+            {allAvatars.map((avatar, index) => (
+              <img
+                key={index}
+                src={avatar.src}
+                alt="Profile picture"
+                className={`w-full h-auto object-cover aspect-square rounded-full cursor-pointer ${
+                  selectedAvatarSrc === avatar.src
+                    ? "outline-2 outline-offset-[2.5px] outline-black"
+                    : ""
+                }`}
+                onClick={() => onSelectAvatarSrc(avatar.src)}
+              />
+            ))}
+            <button
+              className="group w-full h-auto aspect-square cursor-pointer bg-sidebar-accent rounded-full hover:border flex justify-center items-center"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Image
+                src="/icons/add.svg"
+                width={28}
+                height={28}
+                className="opacity-65 group-hover:opacity-100"
+                alt="Upload"
+              />
+            </button>
+            <Input
+              ref={fileInputRef}
+              id="file-upload"
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              className="hidden"
             />
-          ))}
-          <button
-            className="group w-full h-auto aspect-square cursor-pointer bg-sidebar-accent rounded-full hover:border flex justify-center items-center"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <div className="text-muted-foreground group-hover:text-foreground">Upload</div>
-          </button>
-          <Input
-            ref={fileInputRef}
-            id="file-upload"
-            type="file"
-            accept="image/*"
-            onChange={handlePhotoChange}
-            className="hidden"
-          />
+          </div>
+          <Select onValueChange={(value) => setSelectedRecipientIndex(Number(value))}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Name" />
+            </SelectTrigger>
+            <SelectContent>
+              {recipients.map((recipient, index) => (
+                <SelectItem key={index} value={index.toString()}>
+                  {recipient.meaning}&nbsp;&nbsp;({recipient.label})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        <Select onValueChange={(value) => setSelectedRecipientIndex(Number(value))}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Name" />
-          </SelectTrigger>
-          <SelectContent>
-            {recipients.map((recipient, index) => (
-              <SelectItem key={index} value={index.toString()}>
-                {recipient.meaning}&nbsp;&nbsp;({recipient.label})
+        <div className="flex flex-col gap-4">
+          <Select onValueChange={(value) => setStyle(value)}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Sentiment" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Funny" className="flex items-center gap-2">
+                😂 <span>Funny</span>
               </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Input
-          placeholder="Number of messages (8-30)"
-          type="number"
-          value={lines ?? ""}
-          onChange={(e) => setLines(e.target.value === "" ? undefined : Number(e.target.value))}
-          min={8}
-          max={30}
-        />
-
-        <Select onValueChange={(value) => setStyle(value)}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Sentiment" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="Funny" className="flex items-center gap-2">
-              😂 <span>Funny</span>
-            </SelectItem>
-            <SelectItem value="Normal" className="flex items-center gap-2">
-              😍 <span>Normal</span>
-            </SelectItem>
-            <SelectItem value="Spicy" className="flex items-center gap-2">
-              🌶️ <span>Spicy</span>
-            </SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Button onClick={handleGenerate}>Generate</Button>
+              <SelectItem value="Normal" className="flex items-center gap-2">
+                😍 <span>Normal</span>
+              </SelectItem>
+              <SelectItem value="Spicy" className="flex items-center gap-2">
+                🌶️ <span>Spicy</span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            placeholder="Number of messages (8-30)"
+            type="number"
+            value={lines ?? ""}
+            onChange={(e) =>
+              setLines(e.target.value === "" ? undefined : Number(e.target.value))
+            }
+            min={8}
+            max={30}
+          />
+          <Button onClick={handleGenerate} className="w-full">
+            Generate
+          </Button>
+        </div>
       </div>
 
-      <div className="w-full flex flex-col items-center">
-        <div className="w-[85%] aspect-[1080/1920] overflow-y-auto bg-gray-100 px-4">
-          {MESSAGES.map((message, index) => (
+      <div className="w-full flex items-center justify-center">
+        <div className="w-[95%] aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
+          {formattedMessages.map((message, index) => (
             <Message variant="sm" key={index} role={message.role} content={message.content} />
           ))}
         </div>

@@ -11,28 +11,23 @@ export type MessageProps = {
   role: MessageRole
   content: string
   variant?: MessageVariant
-  className?: string
 }
 
-export const Message: React.FC<MessageProps> = ({
-  role,
-  content,
-  variant = "lg",
-  className = ""
-}) => {
+export const Message: React.FC<MessageProps> = ({ role, content, variant = "lg" }) => {
   const isSend = role === MessageRole.Sender
 
   const cfg =
     variant === "sm"
       ? {
-          containerMt: "mt-1.5",
-          textSize: "text-xl",
-          padY: "py-2",
+          containerMt: "mt-1",
+          textSize: "text-md",
+          padY: "py-1.5",
           padX: "px-3",
           svgW: 18,
-          svgH: 21,
-          svgRight: "-right-2",
-          svgLeft: "-left-2"
+          svgH: 20,
+          svgRight: "-right-1.75",
+          svgLeft: "-left-1.75",
+          rounded: "rounded-2xl"
         }
       : {
           containerMt: "mt-3",
@@ -42,17 +37,18 @@ export const Message: React.FC<MessageProps> = ({
           svgW: 36,
           svgH: 42,
           svgRight: "-right-4",
-          svgLeft: "-left-4"
+          svgLeft: "-left-4",
+          rounded: "rounded-4xl"
         }
 
   const bubbleBg = isSend ? "#015C4B" : "#383838"
 
   return (
     <div
-      className={`w-full flex ${isSend ? "justify-end" : "justify-start"} ${cfg.containerMt} ${className}`}
+      className={`w-full flex ${isSend ? "justify-end" : "justify-start"} ${cfg.containerMt}`}
     >
       <div
-        className={`relative text-white ${cfg.textSize} ${cfg.padY} ${cfg.padX} rounded-4xl whitespace-pre-line`}
+        className={`relative text-white ${cfg.textSize} ${cfg.padY} ${cfg.padX} ${cfg.rounded} whitespace-pre-line`}
         style={{ backgroundColor: bubbleBg }}
       >
         {content}

@@ -5,10 +5,15 @@ export type MessageDetails = MessageProps & {
 }
 
 export const MESSAGES: MessageDetails[] = [
-  { role: MessageRole.Sender, content: "1", durationInSec: 1 },
-  { role: MessageRole.Sender, content: "2", durationInSec: 1 },
-  { role: MessageRole.Receiver, content: "3", durationInSec: 1 },
-  { role: MessageRole.Sender, content: "4", durationInSec: 1 },
+  { role: MessageRole.Sender, content: "awrkwnrer", durationInSec: 1 },
+  { role: MessageRole.Sender, content: "wrkwenrew", durationInSec: 1 },
+  { role: MessageRole.Receiver, content: "wer ewkrj ererwq", durationInSec: 1 },
+  {
+    role: MessageRole.Sender,
+    content:
+      "wrlwkrne erkenr ewrknwerke ewkrewhrk ewkr,ewhro kekrhke wkrhwer krhe ,wrekr wekrnr wekrh",
+    durationInSec: 1
+  },
   { role: MessageRole.Receiver, content: "5", durationInSec: 1 },
   { role: MessageRole.Sender, content: "6", durationInSec: 1 },
   { role: MessageRole.Receiver, content: "7", durationInSec: 1 },
