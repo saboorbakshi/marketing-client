@@ -25,12 +25,12 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
   const renderPlayPauseButton: RenderPlayPauseButton = useCallback(
     ({ playing, isBuffering }) => {
       if (playing && isBuffering) {
-        return <Image src="/icons/play.svg" alt="check" width={24} height={24} />
+        return <Image src="/icons/pause.svg" alt="check" width={24} height={24} />
       }
       if (playing) {
-        return <Image src="/icons/play-white.svg" alt="check" width={24} height={24} />
+        return <Image src="/icons/pause-white.svg" alt="check" width={24} height={24} />
       }
-      return <Image src="/icons/pause-white.svg" alt="check" width={24} height={24} />
+      return <Image src="/icons/play-white.svg" alt="check" width={24} height={24} />
     },
     []
   )
