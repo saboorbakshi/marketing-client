@@ -10,6 +10,8 @@ interface RemotionPlayerProps {
     scheduledGroups: ScheduledMessage[][]
     sequenceDurationsInFrames: number[]
     selectedVideoIndex: number
+    selectedAvatarSrc: string
+    recipientName: string
   }
   durationInFrames: number
 }
