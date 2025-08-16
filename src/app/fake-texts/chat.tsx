@@ -66,7 +66,7 @@ export function Chat({
   const allAvatars = [...avatars, ...uploadedAvatars.map((src) => ({ src }))]
 
   return (
-    <div className="grid grid-cols-2 p-8 gap-4">
+    <div className="h-full grid grid-cols-2 p-8 gap-4">
       <div className="w-full flex flex-col gap-4 justify-between">
         <div className="flex flex-col gap-4">
           <div className="text-xl mb-1">Recipient</div>
@@ -148,13 +148,13 @@ export function Chat({
             max={30}
           />
           <Button onClick={handleGenerate} className="w-full" disabled={isFetching}>
-            {isFetching ? 'Loading...' : 'Generate'}
+            {isFetching ? "Loading..." : "Generate"}
           </Button>
         </div>
       </div>
 
-      <div className="w-[full] flex items-center justify-center">
-        <div className="w-[95%] aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
+      <div className="h-full flex items-center justify-center">
+        <div className="h-full aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
           {formattedMessages.map((message, index) => (
             <Message variant="sm" key={index} role={message.role} content={message.content} />
           ))}
