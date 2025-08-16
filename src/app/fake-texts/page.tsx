@@ -12,6 +12,7 @@ import { gameplays } from "@/constants/gameplays"
 import { AudioOptions } from "@/components/AudioOptions"
 import { maleVoices, femaleVoices } from "@/constants/voices"
 import { Chat } from "./chat"
+import { avatars } from "@/constants/avatars"
 
 export default function Page() {
   const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = useMemo(
@@ -19,9 +20,11 @@ export default function Page() {
     []
   )
 
+  const [recipientName, setRecipientName] = useState<string>("حياتي")
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
-  const [selectedMaleVoice, setSelectedMaleVoice] = useState<string | null>(null)
-  const [selectedFemaleVoice, setSelectedFemaleVoice] = useState<string | null>(null)
+  const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
+  const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number | null>(null)
+  const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number | null>(null)
 
   return (
     <div className="w-full flex">
@@ -36,7 +39,12 @@ export default function Page() {
 
           <div className="flex-1 min-h-0">
             <TabsContent value="prompt" className="h-full overflow-auto">
-              <Chat></Chat>
+              <Chat
+                selectedAvatarSrc={selectedAvatarSrc}
+                onSelectAvatarSrc={setSelectedAvatarSrc}
+                recipientName={recipientName}
+                setRecipientName={setRecipientName}
+              />
             </TabsContent>
 
             <TabsContent value="background" className="h-full overflow-auto">
@@ -52,21 +60,21 @@ export default function Page() {
                 <AudioOptions
                   title="Male voice"
                   voices={maleVoices}
-                  selectedVoice={selectedMaleVoice}
-                  onSelectVoice={setSelectedMaleVoice}
+                  selectedVoiceIndex={selectedMaleVoiceIndex}
+                  onSelectVoiceIndex={setSelectedMaleVoiceIndex}
                 />
                 <AudioOptions
                   title="Female voice"
                   voices={femaleVoices}
-                  selectedVoice={selectedFemaleVoice}
-                  onSelectVoice={setSelectedFemaleVoice}
+                  selectedVoiceIndex={selectedFemaleVoiceIndex}
+                  onSelectVoiceIndex={setSelectedFemaleVoiceIndex}
                 />
               </div>
             </TabsContent>
           </div>
         </Tabs>
 
-        <div className="flex gap-4 p-4 border-t border-sidebar-border bg-background">
+        <div className="flex gap-4 px-8 py-4 border-t border-sidebar-border bg-background">
           <Button variant="secondary" size="lg" className="flex-1">
             Randomize
           </Button>
@@ -80,7 +88,13 @@ export default function Page() {
       <div className="flex flex-col w-[35%] items-center justify-center">
         <div className="w-[75%]">
           <RemotionPlayer
-            inputProps={{ scheduledGroups, sequenceDurationsInFrames, selectedVideoIndex }}
+            inputProps={{
+              scheduledGroups,
+              sequenceDurationsInFrames,
+              selectedVideoIndex,
+              selectedAvatarSrc,
+              recipientName
+            }}
             durationInFrames={totalFrames}
           />
           <Button size="lg" className="w-full mt-4">

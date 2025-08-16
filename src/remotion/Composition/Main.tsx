@@ -10,7 +10,15 @@ export const Main: React.FC<{
   scheduledGroups: ScheduledMessage[][]
   sequenceDurationsInFrames: number[]
   selectedVideoIndex: number
-}> = ({ scheduledGroups, sequenceDurationsInFrames, selectedVideoIndex }) => {
+  selectedAvatarSrc: string
+  recipientName: string
+}> = ({
+  scheduledGroups,
+  sequenceDurationsInFrames,
+  selectedVideoIndex,
+  selectedAvatarSrc,
+  recipientName
+}) => {
   return (
     <AbsoluteFill className="font-sans">
       {/* Background video */}
@@ -19,8 +27,8 @@ export const Main: React.FC<{
           src={gameplays[selectedVideoIndex].src}
           muted
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
-      />
-    </AbsoluteFill>
+        />
+      </AbsoluteFill>
 
       {/* Chat screen */}
       <AbsoluteFill>
@@ -32,7 +40,7 @@ export const Main: React.FC<{
             }}
             className="bg-[#111] relative"
           >
-            <Header />
+            <Header recipientName={recipientName} avatarSrc={selectedAvatarSrc} />
 
             <Series>
               {scheduledGroups.map((scheduledGroup, i) => (

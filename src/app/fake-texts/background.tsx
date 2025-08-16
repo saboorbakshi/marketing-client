@@ -8,16 +8,19 @@ interface BackgroundProps {
   handleVideoSelect: (index: number) => void
 }
 
-export default function Background({ gameplays, selectedVideoIndex, handleVideoSelect } : BackgroundProps) {
-
+export default function Background({
+  gameplays,
+  selectedVideoIndex,
+  handleVideoSelect
+}: BackgroundProps) {
   return (
     <div className="p-8 grid grid-cols-5 gap-4">
-      {gameplays.map((v, i) => (
+      {gameplays.map((video, index) => (
         <VideoCard
-          key={i} 
-          video={v} 
-          isSelected={selectedVideoIndex === i}
-          onSelect={() => handleVideoSelect(i)}
+          key={index}
+          video={video}
+          isSelected={selectedVideoIndex === index}
+          onSelect={() => handleVideoSelect(index)}
         />
       ))}
     </div>

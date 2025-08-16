@@ -1,59 +1,83 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { Message } from "@/src/remotion/Composition/Message"
-import { Header } from "@/src/remotion/Composition/Header"
+import { useRef, useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectValue
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { MESSAGES } from "@/data/messages"
+import { avatars } from "@/constants/avatars"
+import { Message } from "@/src/remotion/Composition/Message"
 import { useMessages } from "@/queries/useMessages"
 
-export function Chat() {
-  const [photoUrl, setPhotoUrl] = useState<string>('/thumbnails/minecraft-1.webp')
-  const [name, setName] = useState<string | undefined>(undefined)
-  const [lines, setLines] = useState<number | undefined>(undefined)
-  const [style, setStyle] = useState<string | undefined>(undefined)
+export function Chat({
+  selectedAvatarSrc,
+  onSelectAvatarSrc,
+  recipientName,
+  setRecipientName
+}: {
+  selectedAvatarSrc: string
+  onSelectAvatarSrc: (src: string) => void
+  recipientName: string
+  setRecipientName: (name: string) => void
+}) {
+  const [lines, setLines] = useState<number>()
+  const [style, setStyle] = useState<string>()
+  const [uploadedAvatars, setUploadedAvatars] = useState<string[]>([])
   const { data, isFetching, error, refetch } = useMessages("", "")
 
   const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setPhotoUrl((old) => {
-      if (old) URL.revokeObjectURL(old)
-      return URL.createObjectURL(file)
-    })
-  }
 
   const handleGenerate = async () => {
     const result = await refetch()
     console.log(result.data)
   }
 
+  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? [])
+    if (files.length === 0) return
+
+    const urls = files.map((f) => URL.createObjectURL(f))
+    setUploadedAvatars((prev) => [...prev, ...urls])
+    onSelectAvatarSrc(urls[urls.length - 1])
+  }
+
+  useEffect(() => {
+    return () => {
+      uploadedAvatars.forEach((u) => URL.revokeObjectURL(u))
+    }
+  }, [uploadedAvatars])
+
+  const allAvatars = [...avatars, ...uploadedAvatars.map((src) => ({ src }))]
+
   return (
     <div className="grid grid-cols-2 p-8 gap-8">
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-3 gap-4">
-          <img
-            src={photoUrl}
-            alt="Profile picture"
-            className="w-full h-auto object-cover rounded-md border aspect-square"
-          />
-          <Button
-            variant={"secondary"}
+        <div className="grid grid-cols-6 gap-4 mb-4">
+          {allAvatars.map((avatar, index) => (
+            <img
+              key={index}
+              src={avatar.src}
+              alt="Profile picture"
+              className={`w-full h-auto object-cover aspect-square rounded-full cursor-pointer ${
+                selectedAvatarSrc === avatar.src
+                  ? "outline-2 outline-offset-[2.5px] outline-black"
+                  : ""
+              }`}
+              onClick={() => onSelectAvatarSrc(avatar.src)}
+            />
+          ))}
+          <button
+            className="group w-full h-auto aspect-square cursor-pointer bg-sidebar-accent rounded-full hover:border flex justify-center items-center"
             onClick={() => fileInputRef.current?.click()}
-            className="cursor-pointer"
           >
-            Upload profile picture
-          </Button>
+            <div className="text-muted-foreground group-hover:text-foreground">Upload</div>
+          </button>
           <Input
             ref={fileInputRef}
             id="file-upload"
@@ -67,17 +91,15 @@ export function Chat() {
         <Input
           placeholder="Name"
           type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          value={recipientName}
+          onChange={(e) => setRecipientName(e.target.value)}
         />
 
         <Input
-          placeholder="Number of messages"
+          placeholder="Number of messages (8-30)"
           type="number"
           value={lines ?? ""}
-          onChange={(e) =>
-            setLines(e.target.value === "" ? undefined : Number(e.target.value))
-          }
+          onChange={(e) => setLines(e.target.value === "" ? undefined : Number(e.target.value))}
           min={8}
           max={30}
         />
@@ -99,16 +121,15 @@ export function Chat() {
           </SelectContent>
         </Select>
 
-        <Button onClick={handleGenerate}>
-          Generate
-        </Button>
+        <Button onClick={handleGenerate}>Generate</Button>
       </div>
 
-      <div className="w-full aspect-[1080/1920] overflow-y-auto bg-gray-100">
-        <Header />
-        {MESSAGES.map((message, index) => (
-          <Message key={index} role={message.role} content={message.content} />
-        ))}
+      <div className="w-full flex flex-col items-center">
+        <div className="w-[85%] aspect-[1080/1920] overflow-y-auto bg-gray-100 px-4">
+          {MESSAGES.map((message, index) => (
+            <Message variant="sm" key={index} role={message.role} content={message.content} />
+          ))}
+        </div>
       </div>
     </div>
   )
