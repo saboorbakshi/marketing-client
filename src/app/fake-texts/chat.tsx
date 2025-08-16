@@ -9,15 +9,15 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { MESSAGES } from "@/data/messages"
 import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
-import { useMessages } from "@/queries/useMessages"
 import { recipients } from "@/constants/recipients"
 import { formatMessagesAndCountLines } from "@/lib/helpers"
 import { MAX_CHARS_PER_LINE } from "@/constants/videoConfig"
-import Image from "next/image"
+import { useMessages } from "@/hooks/useMessages"
 
 export function Chat({
   selectedAvatarSrc,
@@ -32,7 +32,10 @@ export function Chat({
   const [lines, setLines] = useState<number>()
   const [style, setStyle] = useState<string>()
   const [uploadedAvatars, setUploadedAvatars] = useState<string[]>([])
-  const { data, isFetching, error, refetch } = useMessages("", "")
+  const { isFetching, refetch } = useMessages({
+    sentiment: style,
+    numOfLines: lines
+  })
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -144,7 +147,9 @@ export function Chat({
             min={8}
             max={30}
           />
-          <Button onClick={handleGenerate}>Generate</Button>
+          <Button onClick={handleGenerate} className="w-full" disabled={isFetching}>
+            {isFetching ? 'Loading...' : 'Generate'}
+          </Button>
         </div>
       </div>
 
