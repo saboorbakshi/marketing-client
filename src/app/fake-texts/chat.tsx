@@ -14,17 +14,17 @@ import { MESSAGES } from "@/data/messages"
 import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
 import { useMessages } from "@/queries/useMessages"
+import { recipients } from "@/constants/recipients"
 
 export function Chat({
   selectedAvatarSrc,
   onSelectAvatarSrc,
-  recipientName,
-  setRecipientName
+  setSelectedRecipientIndex
 }: {
   selectedAvatarSrc: string
   onSelectAvatarSrc: (src: string) => void
-  recipientName: string
-  setRecipientName: (name: string) => void
+  selectedRecipientIndex: number
+  setSelectedRecipientIndex: (index: number) => void
 }) {
   const [lines, setLines] = useState<number>()
   const [style, setStyle] = useState<string>()
@@ -88,12 +88,18 @@ export function Chat({
           />
         </div>
 
-        <Input
-          placeholder="Name"
-          type="text"
-          value={recipientName}
-          onChange={(e) => setRecipientName(e.target.value)}
-        />
+        <Select onValueChange={(value) => setSelectedRecipientIndex(Number(value))}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Name" />
+          </SelectTrigger>
+          <SelectContent>
+            {recipients.map((recipient, index) => (
+              <SelectItem key={index} value={index.toString()}>
+                {recipient.meaning}&nbsp;&nbsp;({recipient.label})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         <Input
           placeholder="Number of messages (8-30)"

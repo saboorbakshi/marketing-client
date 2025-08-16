@@ -20,7 +20,7 @@ export default function Page() {
     []
   )
 
-  const [recipientName, setRecipientName] = useState<string>("حياتي")
+  const [selectedRecipientIndex, setSelectedRecipientIndex] = useState<number>(0)
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
   const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
   const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number | null>(null)
@@ -42,8 +42,8 @@ export default function Page() {
               <Chat
                 selectedAvatarSrc={selectedAvatarSrc}
                 onSelectAvatarSrc={setSelectedAvatarSrc}
-                recipientName={recipientName}
-                setRecipientName={setRecipientName}
+                selectedRecipientIndex={selectedRecipientIndex}
+                setSelectedRecipientIndex={setSelectedRecipientIndex}
               />
             </TabsContent>
 
@@ -93,7 +93,7 @@ export default function Page() {
               sequenceDurationsInFrames,
               selectedVideoIndex,
               selectedAvatarSrc,
-              recipientName
+              selectedRecipientIndex
             }}
             durationInFrames={totalFrames}
           />
