@@ -11,7 +11,7 @@ interface RemotionPlayerProps {
     sequenceDurationsInFrames: number[]
     selectedVideoIndex: number
     selectedAvatarSrc: string
-    recipientName: string
+    selectedRecipientIndex: number
   }
   durationInFrames: number
 }
