@@ -66,6 +66,7 @@ export function Chat({
     <div className="grid grid-cols-2 p-8 gap-4">
       <div className="w-full flex flex-col gap-4 justify-between">
         <div className="flex flex-col gap-4">
+          <div className="text-xl mb-1">Recipient</div>
           <div className="grid grid-cols-4 gap-4 mb-2">
             {allAvatars.map((avatar, index) => (
               <img
@@ -116,6 +117,7 @@ export function Chat({
         </div>
 
         <div className="flex flex-col gap-4">
+          <div className="text-xl">Content</div>
           <Select onValueChange={(value) => setStyle(value)}>
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Sentiment" />
@@ -142,13 +144,11 @@ export function Chat({
             min={8}
             max={30}
           />
-          <Button onClick={handleGenerate} className="w-full">
-            Generate
-          </Button>
+          <Button onClick={handleGenerate}>Generate</Button>
         </div>
       </div>
 
-      <div className="w-full flex items-center justify-center">
+      <div className="w-[full] flex items-center justify-center">
         <div className="w-[95%] aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
           {formattedMessages.map((message, index) => (
             <Message variant="sm" key={index} role={message.role} content={message.content} />
