@@ -13,23 +13,29 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { MESSAGES } from "@/data/messages"
-
+import { useMessages } from "@/queries/useMessages"
 
 export function Chat() {
   const [photoUrl, setPhotoUrl] = useState<string>('/thumbnails/minecraft-1.webp')
   const [name, setName] = useState<string | undefined>(undefined)
   const [lines, setLines] = useState<number | undefined>(undefined)
   const [style, setStyle] = useState<string | undefined>(undefined)
+  const { data, isFetching, error, refetch } = useMessages("", "")
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     setPhotoUrl((old) => {
       if (old) URL.revokeObjectURL(old)
       return URL.createObjectURL(file)
     })
+  }
+
+  const handleGenerate = async () => {
+    const result = await refetch()
+    console.log(result.data)
   }
 
   return (
@@ -93,7 +99,7 @@ export function Chat() {
           </SelectContent>
         </Select>
 
-        <Button>
+        <Button onClick={handleGenerate}>
           Generate
         </Button>
       </div>
