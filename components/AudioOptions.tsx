@@ -3,8 +3,8 @@ import { AudioOption } from "./AudioOption"
 type AudioOptionsProps = {
   title: string
   voices: { label: string; src: string }[]
-  selectedVoiceIndex: number | null
-  onSelectVoiceIndex: (voiceIndex: number | null) => void
+  selectedVoiceIndex: number
+  onSelectVoiceIndex: (voiceIndex: number) => void
 }
 
 export function AudioOptions({
@@ -23,7 +23,7 @@ export function AudioOptions({
             label={voice.label}
             audioSrc={voice.src}
             isSelected={selectedVoiceIndex === index}
-            onClick={() => onSelectVoiceIndex(selectedVoiceIndex === index ? null : index)}
+            onClick={() => onSelectVoiceIndex(index)}
           />
         ))}
       </div>

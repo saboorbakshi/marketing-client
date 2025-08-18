@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/sidebar"
 
 const items = [
-  { title: "Fake Texts Automation", href: "/fake-texts" },
-  { title: "Tool Two", href: "/tool-two" }
+  { title: "Fake Texts", href: "/fake-texts" },
+  { title: "Slideshows", href: "/slideshows" }
 ]
 
 export function AppSidebar() {

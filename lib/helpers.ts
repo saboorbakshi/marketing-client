@@ -2,6 +2,36 @@ import { ScheduledMessage } from "../src/remotion/Composition/MessageList"
 import { MAX_CHARS_PER_LINE, MAX_LINES_PER_SCENE, FPS } from "../constants/videoConfig"
 import { MessageDetails } from "../data/messages"
 
+export function breakTextIntoLines(
+  content: string, 
+  maxLength: number
+) : { 
+  content: string;
+  numOfLines: number 
+} {
+  const words = content.split(" ")
+  let currentLine = ""
+  const lines: string[] = []
+
+  for (const word of words) {
+    if ((currentLine + word).length > maxLength) {
+      lines.push(currentLine.trim());
+      currentLine = word + " "
+    } else {
+      currentLine += word + " "
+    }
+  }
+
+  if (currentLine.trim().length > 0) {
+    lines.push(currentLine.trim())
+  }
+
+  return {
+    content: lines.join("\n"),
+    numOfLines: lines.length,
+  }
+}
+
 export function formatMessagesAndCountLines(messages: MessageDetails[], maxLength: number) {
   return messages.map((msg) => {
     const words = msg.content.split(" ")
