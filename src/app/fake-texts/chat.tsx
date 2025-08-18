@@ -75,9 +75,40 @@ export function Chat({
 
   return (
     <div className="h-full grid grid-cols-2 p-8 gap-4">
-      <div className="w-full flex flex-col gap-4 justify-between">
+      <div className="w-full flex flex-col gap-20">
         <div className="flex flex-col gap-4">
-          <div className="text-xl mb-1">Recipient</div>
+          <Select onValueChange={(value) => setStyle(value)}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Sentiment" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Funny" className="flex items-center gap-2">
+                😂 <span>Funny</span>
+              </SelectItem>
+              <SelectItem value="Normal" className="flex items-center gap-2">
+                😍 <span>Normal</span>
+              </SelectItem>
+              <SelectItem value="Spicy" className="flex items-center gap-2">
+                🌶️ <span>Spicy</span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            placeholder="Number of messages (8-30)"
+            type="number"
+            value={lines ?? ""}
+            onChange={(e) =>
+              setLines(e.target.value === "" ? undefined : Number(e.target.value))
+            }
+            min={8}
+            max={30}
+          />
+          <Button onClick={handleGenerate} className="w-full" disabled={isFetching} variant="secondary">
+            {isFetching ? "Loading..." : "Generate messages"}
+          </Button>
+        </div>
+
+        <div className="flex flex-col gap-4">
           <div className="grid grid-cols-4 gap-4 mb-2">
             {allAvatars.map((avatar, index) => (
               <img
@@ -125,39 +156,6 @@ export function Chat({
               ))}
             </SelectContent>
           </Select>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <div className="text-xl">Content</div>
-          <Select onValueChange={(value) => setStyle(value)}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Sentiment" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Funny" className="flex items-center gap-2">
-                😂 <span>Funny</span>
-              </SelectItem>
-              <SelectItem value="Normal" className="flex items-center gap-2">
-                😍 <span>Normal</span>
-              </SelectItem>
-              <SelectItem value="Spicy" className="flex items-center gap-2">
-                🌶️ <span>Spicy</span>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <Input
-            placeholder="Number of messages (8-30)"
-            type="number"
-            value={lines ?? ""}
-            onChange={(e) =>
-              setLines(e.target.value === "" ? undefined : Number(e.target.value))
-            }
-            min={8}
-            max={30}
-          />
-          <Button onClick={handleGenerate} className="w-full" disabled={isFetching}>
-            {isFetching ? "Loading..." : "Generate"}
-          </Button>
         </div>
       </div>
 

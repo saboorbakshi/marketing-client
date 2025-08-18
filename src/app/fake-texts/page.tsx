@@ -105,7 +105,7 @@ export default function Page() {
             onClick={handlePreview}
             disabled={isFetching}
           >
-            {isFetching ? 'Loading...' : 'Preview'}
+            {isFetching ? 'Loading...' : 'Render'}
           </Button>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function Page() {
             durationInFrames={preview[2]}
           />
           <Button size="lg" className="w-full mt-4">
-            Download Video
+            Download
           </Button>
         </div>
       </div>
