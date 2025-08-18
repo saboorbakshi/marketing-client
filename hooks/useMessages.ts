@@ -3,14 +3,20 @@
 import { useQuery } from "@tanstack/react-query"
 import { request } from "@/lib/request"
 
+export type MultilingualMessage = {
+  role: 'sender' | 'receiver'
+  en: string
+  ar: string
+}
+
 export type MessagesQuery = {
-  sentiment: string | undefined
-  numOfLines: number | undefined
+  sentiment?: string
+  numOfLines?: number
 }
 
 export type MessagesResponse = {
-  sentiment: string
-  numOfLines: number
+  messages: MultilingualMessage[]
+  highlightIndex: number
 }
 
 export function useMessages(query: MessagesQuery) {
