@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, useEffect, useMemo } from "react"
+import { useRef, useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -11,41 +11,49 @@ import {
 } from "@/components/ui/select"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { MESSAGES } from "@/data/messages"
 import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
 import { recipients } from "@/constants/recipients"
-import { formatMessagesAndCountLines } from "@/lib/helpers"
 import { MAX_CHARS_PER_LINE } from "@/constants/videoConfig"
 import { useMessages } from "@/hooks/useMessages"
+import {breakTextIntoLines } from "@/lib/helpers"
 
 export function Chat({
   selectedAvatarSrc,
   onSelectAvatarSrc,
-  setSelectedRecipientIndex
-}: {
+  setSelectedRecipientIndex,
+  messages,
+  setMessages,
+} : {
   selectedAvatarSrc: string
   onSelectAvatarSrc: (src: string) => void
-  selectedRecipientIndex: number
   setSelectedRecipientIndex: (index: number) => void
+  messages: any,
+  setMessages: (messages: any) => void
 }) {
   const [lines, setLines] = useState<number>()
   const [style, setStyle] = useState<string>()
   const [uploadedAvatars, setUploadedAvatars] = useState<string[]>([])
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
   const { isFetching, refetch } = useMessages({
     sentiment: style,
     numOfLines: lines
   })
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const formattedMessages = useMemo(() => {
-    return formatMessagesAndCountLines(MESSAGES, MAX_CHARS_PER_LINE)
-  }, [MESSAGES])
-
   const handleGenerate = async () => {
-    const result = await refetch()
-    console.log(result.data)
+    const { data, error } = await refetch()
+    
+    let msgs = []
+    if (data?.messages) {
+      for (const message of data.messages) {
+        const { content: enContent, numOfLines: arLines} = breakTextIntoLines(message.en, MAX_CHARS_PER_LINE)
+        const { content: arContent, numOfLines: enLines} = breakTextIntoLines(message.ar, MAX_CHARS_PER_LINE)
+        msgs.push([message.role, arLines, enContent, arContent, message.ar, message.en])
+      }
+    }
+
+    setMessages(msgs)
   }
 
   function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -155,8 +163,8 @@ export function Chat({
 
       <div className="h-full flex items-center justify-center">
         <div className="h-full aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
-          {formattedMessages.map((message, index) => (
-            <Message variant="sm" key={index} role={message.role} content={message.content} />
+          {messages.map((message: any, index: number) => (
+            <Message variant="sm" key={index} role={message[0]} content={message[2]} />
           ))}
         </div>
       </div>
