@@ -2,7 +2,7 @@ import { AudioOption } from "./AudioOption"
 
 type AudioOptionsProps = {
   title: string
-  voices: { label: string; src: string }[]
+  voices: { value: string; label: string; src: string }[]
   selectedVoiceIndex: number
   onSelectVoiceIndex: (voiceIndex: number) => void
 }
@@ -19,7 +19,7 @@ export function AudioOptions({
       <div className="grid grid-cols-2 gap-4">
         {voices.map((voice, index) => (
           <AudioOption
-            key={voice.label}
+            key={voice.value}
             label={voice.label}
             audioSrc={voice.src}
             isSelected={selectedVoiceIndex === index}
