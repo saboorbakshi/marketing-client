@@ -20,9 +20,23 @@ export type MessagesResponse = {
 }
 
 export function useMessages(query: MessagesQuery) {
+  const params = new URLSearchParams()
+
+  if (query.sentiment) {
+    params.set("sentiment", query.sentiment)
+  }
+
+  if (query.numMessages) {
+    params.set("num_messages", String(query.numMessages))
+  }
+  
+  let URL = "/fake-text-video/messages"
+  const queryString = params.toString()
+  if (queryString) { URL += `?${queryString}` }
+
   return useQuery<MessagesResponse>({
     queryKey: ["messages", query.sentiment, query.numMessages],
-    queryFn: () => request<MessagesResponse>('/fake-text-video/messages'),
+    queryFn: () => request<MessagesResponse>(URL),
     enabled: false,
   })
 }
