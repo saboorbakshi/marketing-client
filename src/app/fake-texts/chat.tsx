@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
 import { recipients } from "@/constants/recipients"
+import { sentiments } from "@/constants/sentiments"
 
 export function Chat({
   selectedAvatarSrc,
@@ -28,18 +29,18 @@ export function Chat({
   setSelectedNumMessages,
   handleGenerateMessages,
   isMessagesLoading
-} : {
+}: {
   selectedAvatarSrc: string
   setSelectedAvatarSrc: (src: string) => void
   selectedNameIndex: number | undefined
   setSelectedNameIndex: (index: number) => void
   messages: any
   setMessages: (messages: any) => void
-  selectedSentiment: string | undefined,
-  setSelectedSentiment: (sentiment: string) => void,
-  selectedNumMessages: number | undefined,
-  setSelectedNumMessages: (numMessages: number | undefined) => void,
-  handleGenerateMessages: () => void,
+  selectedSentiment: string | undefined
+  setSelectedSentiment: (sentiment: string) => void
+  selectedNumMessages: number | undefined
+  setSelectedNumMessages: (numMessages: number | undefined) => void
+  handleGenerateMessages: () => void
   isMessagesLoading: boolean
 }) {
   const [uploadedAvatars, setUploadedAvatars] = useState<string[]>([])
@@ -66,23 +67,23 @@ export function Chat({
     <div className="h-full grid grid-cols-2 p-8 gap-4">
       <div className="w-full flex flex-col gap-20">
         <div className="flex flex-col gap-4">
-          <Select 
-            value={selectedSentiment} 
+          <Select
+            value={selectedSentiment}
             onValueChange={(value) => setSelectedSentiment(value)}
           >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Sentiment" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Funny" className="flex items-center gap-2">
-                😂 <span>Funny</span>
-              </SelectItem>
-              <SelectItem value="Normal" className="flex items-center gap-2">
-                😍 <span>Normal</span>
-              </SelectItem>
-              <SelectItem value="Spicy" className="flex items-center gap-2">
-                🌶️ <span>Spicy</span>
-              </SelectItem>
+              {sentiments.map((sentiment) => (
+                <SelectItem
+                  key={sentiment.value}
+                  value={sentiment.value}
+                  className="flex items-center gap-2"
+                >
+                  {sentiment.emoji} <span>{sentiment.label}</span>
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Input
@@ -94,14 +95,19 @@ export function Chat({
                 e.target.value === ""
                   ? undefined
                   : isNaN(Number(e.target.value))
-                  ? 8
-                  : Number(e.target.value)
+                    ? 8
+                    : Number(e.target.value)
               )
             }
             min={8}
             max={30}
           />
-          <Button onClick={handleGenerateMessages} className="w-full" disabled={isMessagesLoading} variant="secondary">
+          <Button
+            onClick={handleGenerateMessages}
+            className="w-full"
+            disabled={isMessagesLoading}
+            variant="secondary"
+          >
             {isMessagesLoading ? "Loading..." : "Generate messages"}
           </Button>
         </div>
@@ -163,7 +169,12 @@ export function Chat({
       <div className="h-full flex items-center justify-center">
         <div className="h-full aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
           {messages.map((message: any, index: number) => (
-            <Message variant="sm" key={index} role={message.role} content={message.textMultiline} />
+            <Message
+              variant="sm"
+              key={index}
+              role={message.role}
+              content={message.textMultiline}
+            />
           ))}
         </div>
       </div>

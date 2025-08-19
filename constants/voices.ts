@@ -1,25 +1,25 @@
 export const maleVoices = [
   {
-    label: "ash",
+    value: "ash",
+    label: "Ash",
     src: "/audio/ash.mp3"
   },
   {
-    label: "onyx",
+    value: "onyx",
+    label: "Onyx",
     src: "/audio/onyx.mp3"
   }
 ]
 
 export const femaleVoices = [
   {
-    label: "coral",
-    src: "/audio/coral.mp3"
-  },
-  {
-    label: "nova",
+    value: "nova",
+    label: "Nova",
     src: "/audio/nova.mp3"
   },
   {
-    label: "sage",
+    value: "sage",
+    label: "Sage",
     src: "/audio/sage.mp3"
   }
 ]
