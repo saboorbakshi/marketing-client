@@ -21,19 +21,18 @@ import {breakTextIntoLines } from "@/lib/helpers"
 export function Chat({
   selectedAvatarSrc,
   onSelectAvatarSrc,
-  setSelectedRecipientIndex,
-  messages,
+  setSelectedNameIndex,
   setMessages,
 } : {
   selectedAvatarSrc: string
   onSelectAvatarSrc: (src: string) => void
-  setSelectedRecipientIndex: (index: number) => void
-  messages: any,
+  setSelectedNameIndex: (index: number) => void
   setMessages: (messages: any) => void
 }) {
   const [lines, setLines] = useState<number>()
   const [style, setStyle] = useState<string>()
   const [uploadedAvatars, setUploadedAvatars] = useState<string[]>([])
+  const [displayMessages, setDisplayMessages] = useState<{role: string, textMultiline: string}[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const { isFetching, refetch } = useMessages({
@@ -44,16 +43,17 @@ export function Chat({
   const handleGenerate = async () => {
     const { data, error } = await refetch()
     
-    let msgs = []
+    let previewMsgs = []
+    let displayMsgs = []
     if (data?.messages) {
       for (const message of data.messages) {
-        const { content: enContent, numOfLines: arLines} = breakTextIntoLines(message.en, MAX_CHARS_PER_LINE)
-        const { content: arContent, numOfLines: enLines} = breakTextIntoLines(message.ar, MAX_CHARS_PER_LINE)
-        msgs.push([message.role, arLines, enContent, arContent, message.ar, message.en])
+        const { content } = breakTextIntoLines(message.en, MAX_CHARS_PER_LINE)
+        displayMsgs.push({role: message.role, textMultiline: content})
+        previewMsgs.push({role: message.role, text: message.ar})
       }
     }
-
-    setMessages(msgs)
+    setMessages(previewMsgs)
+    setDisplayMessages(displayMsgs)
   }
 
   function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -144,7 +144,7 @@ export function Chat({
               className="hidden"
             />
           </div>
-          <Select onValueChange={(value) => setSelectedRecipientIndex(Number(value))}>
+          <Select onValueChange={(value) => setSelectedNameIndex(Number(value))}>
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Name" />
             </SelectTrigger>
@@ -161,8 +161,8 @@ export function Chat({
 
       <div className="h-full flex items-center justify-center">
         <div className="h-full aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
-          {messages.map((message: any, index: number) => (
-            <Message variant="sm" key={index} role={message[0]} content={message[2]} />
+          {displayMessages.map((message: any, index: number) => (
+            <Message variant="sm" key={index} role={message.role} content={message.textMultiline} />
           ))}
         </div>
       </div>

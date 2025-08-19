@@ -12,38 +12,52 @@ import { AudioOptions } from "@/components/AudioOptions"
 import { Chat } from "./chat"
 import { avatars } from "@/constants/avatars"
 import { useAudio } from "@/hooks/useAudio"
+import { ScheduledMessage } from "@/src/remotion/Composition/MessageList"
 
 export default function Page() {
-  const [selectedRecipientIndex, setSelectedRecipientIndex] = useState<number>(0)
+  const [selectedNameIndex, setSelectedNameIndex] = useState<number>(0)
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
   const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
   const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number>(0)
   const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number>(0)
-  const [messages, setMessages] = useState<any>([])
-  const [audios, setAudios] = useState<any>([])
-  const [preview, setPreview] = useState<any>([[], [], 120]) // default values
+  const [messages, setMessages] = useState<{role: string, text: string}[]>([])
+  const [audios, setAudios] = useState<{url: string, durationMs: number}[]>([])
+
+  const [scheduledGroups, setScheduledGroups] = useState<ScheduledMessage[][]>([])
+  const [sequenceDurationsInFrames, setSequenceDurationsInFrames] = useState<number[]>([])
+  const [durationInFrames, setDurationInFrames] = useState(120)
   
   const { isFetching, refetch } = useAudio({
-    messages: messages.map((message: any) => ({ role: message[0], text: message[5] })),
+    messages: messages.map((message: any) => ({ role: message.role, text: message.text })),
     senderVoice: femaleVoices[selectedFemaleVoiceIndex].label,
-    receiverVoice: maleVoices[selectedFemaleVoiceIndex].label
+    receiverVoice: maleVoices[selectedMaleVoiceIndex].label
   })
   
   const handlePreview = async () => {
-    // check if messages generated or not
-    // if not then fetch or prompt user for messages?
     const { data, error } = await refetch()
-    setAudios(data)
+    let auds = []
+    if (data) {
+      for (const item of data) {
+        auds.push({url: item.url, durationMs: item.durationMs})
+      }
+    }
+    setAudios(auds)
 
-    const input = messages.map((message: any, index: number) => ({
-      role: message[0],
-      content: message[5],
-      // duration need to check of this is fine else use exact ms
-      durationInSec: audios[index].durationMs / 1000
-    }))
+    const input = messages.map((message: any, index: number) => {
+      console.log(message.role, message.text, index)
+      return {
+        role: message.role,
+        content: message.text,
+        durationInSec: auds[index].durationMs / 1000
+      }
+    })
+
+    console.log(input)
 
     const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = computeInputParameters(input)
-    setPreview([scheduledGroups, sequenceDurationsInFrames, totalFrames])
+    setScheduledGroups(scheduledGroups)
+    setSequenceDurationsInFrames(sequenceDurationsInFrames)
+    setDurationInFrames(totalFrames)
   }
   
   return (
@@ -62,8 +76,7 @@ export default function Page() {
               <Chat
                 selectedAvatarSrc={selectedAvatarSrc}
                 onSelectAvatarSrc={setSelectedAvatarSrc}
-                setSelectedRecipientIndex={setSelectedRecipientIndex}
-                messages={messages}
+                setSelectedNameIndex={setSelectedNameIndex}
                 setMessages={setMessages}
               />
             </TabsContent>
@@ -115,13 +128,13 @@ export default function Page() {
         <div className="w-[75%]">
           <RemotionPlayer
             inputProps={{
-              scheduledGroups: preview[0],
-              sequenceDurationsInFrames: preview[1],
+              scheduledGroups: scheduledGroups,
+              sequenceDurationsInFrames: sequenceDurationsInFrames,
               selectedVideoIndex: selectedVideoIndex,
               selectedAvatarSrc: selectedAvatarSrc,
-              selectedRecipientIndex: selectedRecipientIndex
+              selectedRecipientIndex: selectedNameIndex
             }}
-            durationInFrames={preview[2]}
+            durationInFrames={durationInFrames}
           />
           <Button size="lg" className="w-full mt-4">
             Download
