@@ -11,7 +11,7 @@ export type MultilingualMessage = {
 
 export type MessagesQuery = {
   sentiment?: string
-  numOfLines?: number
+  numMessages?: number
 }
 
 export type MessagesResponse = {
@@ -21,7 +21,7 @@ export type MessagesResponse = {
 
 export function useMessages(query: MessagesQuery) {
   return useQuery<MessagesResponse>({
-    queryKey: ["messages", query.sentiment, query.numOfLines],
+    queryKey: ["messages", query.sentiment, query.numMessages],
     queryFn: () => request<MessagesResponse>('/fake-text-video/messages'),
     enabled: false,
   })

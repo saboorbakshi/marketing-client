@@ -14,47 +14,36 @@ import { Button } from "@/components/ui/button"
 import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
 import { recipients } from "@/constants/recipients"
-import { MAX_CHARS_PER_LINE } from "@/constants/videoConfig"
-import { useMessages } from "@/hooks/useMessages"
-import {breakTextIntoLines } from "@/lib/helpers"
 
 export function Chat({
   selectedAvatarSrc,
-  onSelectAvatarSrc,
+  setSelectedAvatarSrc,
+  selectedNameIndex,
   setSelectedNameIndex,
+  messages,
   setMessages,
+  selectedSentiment,
+  setSelectedSentiment,
+  selectedNumMessages,
+  setSelectedNumMessages,
+  handleGenerateMessages,
+  isMessagesLoading
 } : {
   selectedAvatarSrc: string
-  onSelectAvatarSrc: (src: string) => void
+  setSelectedAvatarSrc: (src: string) => void
+  selectedNameIndex: number | undefined
   setSelectedNameIndex: (index: number) => void
+  messages: any
   setMessages: (messages: any) => void
+  selectedSentiment: string | undefined,
+  setSelectedSentiment: (sentiment: string) => void,
+  selectedNumMessages: number | undefined,
+  setSelectedNumMessages: (numMessages: number | undefined) => void,
+  handleGenerateMessages: () => void,
+  isMessagesLoading: boolean
 }) {
-  const [lines, setLines] = useState<number>()
-  const [style, setStyle] = useState<string>()
   const [uploadedAvatars, setUploadedAvatars] = useState<string[]>([])
-  const [displayMessages, setDisplayMessages] = useState<{role: string, textMultiline: string}[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const { isFetching, refetch } = useMessages({
-    sentiment: style,
-    numOfLines: lines
-  })
-
-  const handleGenerate = async () => {
-    const { data, error } = await refetch()
-    
-    let previewMsgs = []
-    let displayMsgs = []
-    if (data?.messages) {
-      for (const message of data.messages) {
-        const { content } = breakTextIntoLines(message.en, MAX_CHARS_PER_LINE)
-        displayMsgs.push({role: message.role, textMultiline: content})
-        previewMsgs.push({role: message.role, text: message.ar})
-      }
-    }
-    setMessages(previewMsgs)
-    setDisplayMessages(displayMsgs)
-  }
 
   function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
@@ -62,7 +51,7 @@ export function Chat({
 
     const urls = files.map((f) => URL.createObjectURL(f))
     setUploadedAvatars((prev) => [...prev, ...urls])
-    onSelectAvatarSrc(urls[urls.length - 1])
+    setSelectedAvatarSrc(urls[urls.length - 1])
   }
 
   useEffect(() => {
@@ -77,7 +66,10 @@ export function Chat({
     <div className="h-full grid grid-cols-2 p-8 gap-4">
       <div className="w-full flex flex-col gap-20">
         <div className="flex flex-col gap-4">
-          <Select onValueChange={(value) => setStyle(value)}>
+          <Select 
+            value={selectedSentiment} 
+            onValueChange={(value) => setSelectedSentiment(value)}
+          >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Sentiment" />
             </SelectTrigger>
@@ -96,15 +88,21 @@ export function Chat({
           <Input
             placeholder="Number of messages (8-30)"
             type="number"
-            value={lines ?? ""}
+            value={selectedNumMessages ?? ""}
             onChange={(e) =>
-              setLines(e.target.value === "" ? undefined : Number(e.target.value))
+              setSelectedNumMessages(
+                e.target.value === ""
+                  ? undefined
+                  : isNaN(Number(e.target.value))
+                  ? 8
+                  : Number(e.target.value)
+              )
             }
             min={8}
             max={30}
           />
-          <Button onClick={handleGenerate} className="w-full" disabled={isFetching} variant="secondary">
-            {isFetching ? "Loading..." : "Generate messages"}
+          <Button onClick={handleGenerateMessages} className="w-full" disabled={isMessagesLoading} variant="secondary">
+            {isMessagesLoading ? "Loading..." : "Generate messages"}
           </Button>
         </div>
 
@@ -120,7 +118,7 @@ export function Chat({
                     ? "outline-2 outline-offset-[2.5px] outline-black"
                     : ""
                 }`}
-                onClick={() => onSelectAvatarSrc(avatar.src)}
+                onClick={() => setSelectedAvatarSrc(avatar.src)}
               />
             ))}
             <button
@@ -144,7 +142,10 @@ export function Chat({
               className="hidden"
             />
           </div>
-          <Select onValueChange={(value) => setSelectedNameIndex(Number(value))}>
+          <Select
+            value={selectedNameIndex?.toString() ?? ""}
+            onValueChange={(value) => setSelectedNameIndex(Number(value))}
+          >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Name" />
             </SelectTrigger>
@@ -161,7 +162,7 @@ export function Chat({
 
       <div className="h-full flex items-center justify-center">
         <div className="h-full aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
-          {displayMessages.map((message: any, index: number) => (
+          {messages.map((message: any, index: number) => (
             <Message variant="sm" key={index} role={message.role} content={message.textMultiline} />
           ))}
         </div>

@@ -13,46 +13,68 @@ import { Chat } from "./chat"
 import { avatars } from "@/constants/avatars"
 import { useAudio } from "@/hooks/useAudio"
 import { ScheduledMessage } from "@/src/remotion/Composition/MessageList"
+import { useMessages } from "@/hooks/useMessages"
+import { breakTextIntoLines } from "../../../lib/helpers"
+import { MAX_CHARS_PER_LINE } from "@/constants/videoConfig"
 
 export default function Page() {
-  const [selectedNameIndex, setSelectedNameIndex] = useState<number>(0)
-  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
+  // header
+  const [selectedNameIndex, setSelectedNameIndex] = useState<number | undefined>()
   const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
+  // chat
+  const [selectedSentiment, setSelectedSentiment] = useState<string | undefined>()
+  const [selectedNumMessages, setSelectedNumMessages] = useState<number | undefined>()
+  // background
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
+  // voices
   const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number>(0)
   const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number>(0)
-  const [messages, setMessages] = useState<{role: string, text: string}[]>([])
-  const [audios, setAudios] = useState<{url: string, durationMs: number}[]>([])
-
+  // fetch
+  const [messages, setMessages] = useState<any[]>([])
+  const [audios, setAudios] = useState<any[]>([])
+  // player
   const [scheduledGroups, setScheduledGroups] = useState<ScheduledMessage[][]>([])
   const [sequenceDurationsInFrames, setSequenceDurationsInFrames] = useState<number[]>([])
   const [durationInFrames, setDurationInFrames] = useState(120)
-  
-  const { isFetching, refetch } = useAudio({
+
+  const { isFetching: isAudioFetching, refetch: audioRefetch } = useAudio({
     messages: messages.map((message: any) => ({ role: message.role, text: message.text })),
     senderVoice: femaleVoices[selectedFemaleVoiceIndex].label,
     receiverVoice: maleVoices[selectedMaleVoiceIndex].label
   })
-  
-  const handlePreview = async () => {
-    const { data, error } = await refetch()
-    let auds = []
-    if (data) {
-      for (const item of data) {
-        auds.push({url: item.url, durationMs: item.durationMs})
+
+  const { isFetching: isMessagesFetching, refetch: messagesRefetch } = useMessages({
+    sentiment: selectedSentiment,
+    numMessages: selectedNumMessages
+  })
+
+  const loadMessages = async () => {
+    const { data, error } = await messagesRefetch()
+    if (data?.messages) {
+      for (const message of data.messages) {
+        const { content } = breakTextIntoLines(message.en, MAX_CHARS_PER_LINE)
+        messages.push({role: message.role, textMultiline: content, text: message.ar})
       }
     }
-    setAudios(auds)
+  }
+
+  const loadAudios = async () => {
+    const { data, error } = await audioRefetch()
+    const clips = data ?? []
+    setAudios(clips)
+    return clips
+  }
+  
+  const handlePreview = async () => {
+    const clips = await loadAudios()
 
     const input = messages.map((message: any, index: number) => {
-      console.log(message.role, message.text, index)
       return {
         role: message.role,
         content: message.text,
-        durationInSec: auds[index].durationMs / 1000
+        durationInSec: clips[index].durationMs / 1000
       }
     })
-
-    console.log(input)
 
     const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = computeInputParameters(input)
     setScheduledGroups(scheduledGroups)
@@ -75,9 +97,17 @@ export default function Page() {
             <TabsContent value="prompt" className="h-full overflow-auto">
               <Chat
                 selectedAvatarSrc={selectedAvatarSrc}
-                onSelectAvatarSrc={setSelectedAvatarSrc}
+                setSelectedAvatarSrc={setSelectedAvatarSrc}
+                selectedNameIndex={selectedNameIndex}
                 setSelectedNameIndex={setSelectedNameIndex}
                 setMessages={setMessages}
+                selectedSentiment={selectedSentiment}
+                setSelectedSentiment={setSelectedSentiment}
+                selectedNumMessages={selectedNumMessages}
+                setSelectedNumMessages={setSelectedNumMessages}
+                messages={messages}
+                handleGenerateMessages={loadMessages}
+                isMessagesLoading={isMessagesFetching}
               />
             </TabsContent>
 
@@ -116,9 +146,9 @@ export default function Page() {
             size="lg" 
             className="flex-1"
             onClick={handlePreview}
-            disabled={isFetching}
+            disabled={isAudioFetching}
           >
-            {isFetching ? 'Loading...' : 'Render'}
+            {isAudioFetching ? 'Loading...' : 'Render'}
           </Button>
         </div>
       </div>
@@ -132,7 +162,7 @@ export default function Page() {
               sequenceDurationsInFrames: sequenceDurationsInFrames,
               selectedVideoIndex: selectedVideoIndex,
               selectedAvatarSrc: selectedAvatarSrc,
-              selectedRecipientIndex: selectedNameIndex
+              selectedRecipientIndex: selectedNameIndex ?? 0
             }}
             durationInFrames={durationInFrames}
           />
