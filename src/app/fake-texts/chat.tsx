@@ -1,6 +1,5 @@
 "use client"
 
-import { useRef, useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -9,7 +8,6 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select"
-import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
@@ -43,26 +41,6 @@ export function Chat({
   handleGenerateMessages: () => void
   isMessagesLoading: boolean
 }) {
-  const [uploadedAvatars, setUploadedAvatars] = useState<string[]>([])
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? [])
-    if (files.length === 0) return
-
-    const urls = files.map((f) => URL.createObjectURL(f))
-    setUploadedAvatars((prev) => [...prev, ...urls])
-    setSelectedAvatarSrc(urls[urls.length - 1])
-  }
-
-  useEffect(() => {
-    return () => {
-      uploadedAvatars.forEach((u) => URL.revokeObjectURL(u))
-    }
-  }, [uploadedAvatars])
-
-  const allAvatars = [...avatars, ...uploadedAvatars.map((src) => ({ src }))]
-
   return (
     <div className="h-full grid grid-cols-2 p-8 gap-4">
       <div className="w-full flex flex-col gap-20">
@@ -114,7 +92,7 @@ export function Chat({
 
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-4 gap-4 mb-2">
-            {allAvatars.map((avatar, index) => (
+            {avatars.map((avatar, index) => (
               <img
                 key={index}
                 src={avatar.src}
@@ -127,26 +105,6 @@ export function Chat({
                 onClick={() => setSelectedAvatarSrc(avatar.src)}
               />
             ))}
-            <button
-              className="group w-full h-auto aspect-square cursor-pointer bg-sidebar-accent rounded-full hover:border flex justify-center items-center"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Image
-                src="/icons/add.svg"
-                width={28}
-                height={28}
-                className="opacity-65 group-hover:opacity-100"
-                alt="Upload"
-              />
-            </button>
-            <Input
-              ref={fileInputRef}
-              id="file-upload"
-              type="file"
-              accept="image/*"
-              onChange={handlePhotoChange}
-              className="hidden"
-            />
           </div>
           <Select
             value={selectedNameIndex?.toString() ?? ""}
