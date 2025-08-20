@@ -26,5 +26,11 @@
     ]
   },
   "exclude": ["remotion.config.ts", "remotion/**"],
-  "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx", "services/messages.ts"]
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "services/messages.ts"
+  ]
 }
