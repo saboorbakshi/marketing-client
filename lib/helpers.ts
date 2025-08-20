@@ -1,21 +1,20 @@
-import { ScheduledMessage } from "../src/remotion/Composition/MessageList"
 import { MAX_CHARS_PER_LINE, MAX_LINES_PER_SCENE, FPS } from "../constants/videoConfig"
-import { MessageDetails } from "../data/messages"
+import { MessageRole } from "@/hooks/useMessages"
 
-export function breakTextIntoLines(
-  content: string, 
-  maxLength: number
-) : { 
-  content: string;
-  numOfLines: number 
+export function splitTextByLength(
+  text: string,
+  length: number
+): {
+  text: string
+  numLines: number
 } {
-  const words = content.split(" ")
+  const words = text.split(" ")
   let currentLine = ""
   const lines: string[] = []
 
   for (const word of words) {
-    if ((currentLine + word).length > maxLength) {
-      lines.push(currentLine.trim());
+    if ((currentLine + word).length > length) {
+      lines.push(currentLine.trim())
       currentLine = word + " "
     } else {
       currentLine += word + " "
@@ -27,79 +26,85 @@ export function breakTextIntoLines(
   }
 
   return {
-    content: lines.join("\n"),
-    numOfLines: lines.length,
+    text: lines.join("\n"),
+    numLines: lines.length
   }
 }
 
-export function formatMessagesAndCountLines(messages: MessageDetails[], maxLength: number) {
-  return messages.map((msg) => {
-    const words = msg.content.split(" ")
-    let currentLine = ""
-    const lines: string[] = []
+function groupByCount(counts: number[], maxCount: number): number[][] {
+  const groups: number[][] = []
+  let current: number[] = []
+  let currCount = 0
 
-    for (const word of words) {
-      if ((currentLine + word).length > maxLength) {
-        lines.push(currentLine.trim())
-        currentLine = word + " "
-      } else {
-        currentLine += word + " "
-      }
-    }
-
-    if (currentLine.trim().length > 0) {
-      lines.push(currentLine.trim())
-    }
-
-    return {
-      ...msg,
-      content: lines.join("\n"),
-      numOfLines: lines.length
-    }
-  })
-}
-
-export function groupMessages<T extends MessageDetails & { numOfLines: number }>(
-  messages: T[],
-  maxLinesPerScene: number
-): MessageDetails[][] {
-  const grouped: MessageDetails[][] = []
-  let current: MessageDetails[] = []
-  let lineSum = 0
-
-  for (const msg of messages) {
-    const lines = msg.numOfLines
-    if (lineSum + lines > maxLinesPerScene) {
-      if (current.length) grouped.push(current)
-      current = [msg]
-      lineSum = lines
+  counts.forEach((count, i) => {
+    if (currCount + count > maxCount) {
+      if (current.length) groups.push(current)
+      current = [i]
+      currCount = count
     } else {
-      current.push(msg)
-      lineSum += lines
+      current.push(i)
+      currCount += count
     }
-  }
-  if (current.length) grouped.push(current)
-  return grouped
+  })
+
+  if (current.length) groups.push(current)
+  return groups
 }
 
-export function scheduleMessages(messages: MessageDetails[], fps: number): ScheduledMessage[] {
+function scheduleByDuration(durations: number[], fps: number): number[] {
   let elapsedFrames = 0
-  return messages.map((msg) => {
-    const durationInFrames = Math.round(fps * msg.durationInSec)
+  return durations.map((duration) => {
     const startFrame = elapsedFrames
-    elapsedFrames += durationInFrames
-    return { role: msg.role, content: msg.content, startFrame }
+    elapsedFrames += Math.round(duration * fps)
+    return startFrame
   })
 }
 
-export function computeInputParameters(messages: MessageDetails[]) {
-  const formattedMessages = formatMessagesAndCountLines(messages, MAX_CHARS_PER_LINE)
-  const groupedMessages = groupMessages(formattedMessages, MAX_LINES_PER_SCENE)
-  const scheduledGroups = groupedMessages.map((group) => scheduleMessages(group, FPS))
+export function computePlayerParameters(
+  messages: {
+    role: MessageRole
+    text: string
+    durationInSec: number
+  }[]
+) {
+  // Step 1: split message texts into lines
+  const formattedMessages = messages.map((msg) => {
+    const { text, numLines } = splitTextByLength(msg.text, MAX_CHARS_PER_LINE)
+    return { role: msg.role, text, durationInSec: msg.durationInSec, numLines }
+  })
+
+  // Step 2: group by line counts, returns indices, map groups of indices to messages
+  const groups = groupByCount(
+    formattedMessages.map((msg) => msg.numLines),
+    MAX_LINES_PER_SCENE
+  )
+  const groupedMessages = groups.map((group) =>
+    group.map((i) => {
+      const { role, text, durationInSec } = formattedMessages[i]
+      return { role, text, durationInSec }
+    })
+  )
+
+  // Step 3: schedule messages using durations, returns start frames
+  const scheduledGroups = groupedMessages.map((group) => {
+    const startFrames = scheduleByDuration(
+      group.map((msg) => msg.durationInSec),
+      FPS
+    )
+    return group.map((msg, i) => ({
+      role: msg.role,
+      text: msg.text,
+      startFrame: startFrames[i]
+    }))
+  })
+
+  // Step 4: durations per scene
   const sequenceDurationsInFrames = groupedMessages.map((group) =>
     group.reduce((sum, msg) => sum + Math.round(msg.durationInSec * FPS), 0)
   )
-  const totalFrames = sequenceDurationsInFrames.reduce((sum, frameCount) => sum + frameCount, 0)
+
+  // Step 5: total frames
+  const totalFrames = sequenceDurationsInFrames.reduce((a, b) => a + b, 0)
 
   return { scheduledGroups, sequenceDurationsInFrames, totalFrames }
 }

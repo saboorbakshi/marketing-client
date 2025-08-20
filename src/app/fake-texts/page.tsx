@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { computeInputParameters } from "../../../lib/helpers"
+import { computePlayerParameters } from "../../../lib/helpers"
 import { maleVoices, femaleVoices } from "@/constants/voices"
 import { RemotionPlayer } from "@/components/RemotionPlayer"
 import { Button } from "@/components/ui/button"
@@ -12,9 +12,9 @@ import { AudioOptions } from "@/components/AudioOptions"
 import { Chat } from "./chat"
 import { avatars } from "@/constants/avatars"
 import { useAudio } from "@/hooks/useAudio"
-import { ScheduledMessage } from "@/src/remotion/Composition/MessageList"
+import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
 import { useMessages } from "@/hooks/useMessages"
-import { breakTextIntoLines } from "../../../lib/helpers"
+import { splitTextByLength } from "../../../lib/helpers"
 import { MAX_CHARS_PER_LINE } from "@/constants/videoConfig"
 
 export default function Page() {
@@ -38,7 +38,7 @@ export default function Page() {
   const [durationInFrames, setDurationInFrames] = useState(120)
 
   const { isFetching: isAudioFetching, refetch: audioRefetch } = useAudio({
-    messages: messages.map((message: any) => ({ role: message.role, text: message.text })),
+    messages: messages.map((message: any) => ({ role: message.role, text: message.arText })),
     senderVoice: femaleVoices[selectedFemaleVoiceIndex].label,
     receiverVoice: maleVoices[selectedMaleVoiceIndex].label
   })
@@ -52,8 +52,8 @@ export default function Page() {
     const { data, error } = await messagesRefetch()
     if (data?.messages) {
       for (const message of data.messages) {
-        const { content } = breakTextIntoLines(message.en, MAX_CHARS_PER_LINE)
-        messages.push({role: message.role, textMultiline: content, text: message.ar})
+        const { text } = splitTextByLength(message.en, MAX_CHARS_PER_LINE)
+        messages.push({ role: message.role, enTextMultiline: text, arText: message.ar })
       }
     }
   }
@@ -64,24 +64,25 @@ export default function Page() {
     setAudios(clips)
     return clips
   }
-  
+
   const handlePreview = async () => {
     const clips = await loadAudios()
 
     const input = messages.map((message: any, index: number) => {
       return {
         role: message.role,
-        content: message.text,
+        text: message.arText,
         durationInSec: clips[index].durationMs / 1000
       }
     })
 
-    const { scheduledGroups, sequenceDurationsInFrames, totalFrames } = computeInputParameters(input)
+    const { scheduledGroups, sequenceDurationsInFrames, totalFrames } =
+      computePlayerParameters(input)
     setScheduledGroups(scheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
     setDurationInFrames(totalFrames)
   }
-  
+
   return (
     <div className="w-full flex">
       {/* Left column */}
@@ -142,13 +143,13 @@ export default function Page() {
           <Button variant="secondary" size="lg" className="flex-1">
             Randomize
           </Button>
-          <Button 
-            size="lg" 
+          <Button
+            size="lg"
             className="flex-1"
             onClick={handlePreview}
             disabled={isAudioFetching}
           >
-            {isAudioFetching ? 'Loading...' : 'Render'}
+            {isAudioFetching ? "Loading..." : "Render"}
           </Button>
         </div>
       </div>
@@ -162,7 +163,7 @@ export default function Page() {
               sequenceDurationsInFrames: sequenceDurationsInFrames,
               selectedVideoIndex: selectedVideoIndex,
               selectedAvatarSrc: selectedAvatarSrc,
-              selectedRecipientIndex: selectedNameIndex ?? 0
+              selectedNameIndex: selectedNameIndex ?? 0
             }}
             durationInFrames={durationInFrames}
           />

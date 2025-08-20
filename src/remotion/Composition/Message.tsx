@@ -1,19 +1,13 @@
 import React from "react"
+import { MessageRole } from "@/hooks/useMessages"
 
-export enum MessageRole {
-  Sender = "sender",
-  Receiver = "receiver"
-}
-
-export type MessageVariant = "lg" | "sm"
-
-export type MessageProps = {
+type MessageProps = {
   role: MessageRole
-  content: string
-  variant?: MessageVariant
+  text: string
+  variant?: "sm" | "lg"
 }
 
-export const Message: React.FC<MessageProps> = ({ role, content, variant = "lg" }) => {
+export const Message: React.FC<MessageProps> = ({ role, text, variant = "lg" }) => {
   const isSend = role === MessageRole.Sender
 
   const cfg =
@@ -51,7 +45,7 @@ export const Message: React.FC<MessageProps> = ({ role, content, variant = "lg" 
         className={`relative text-white ${cfg.textSize} ${cfg.padY} ${cfg.padX} ${cfg.rounded} whitespace-pre-line`}
         style={{ backgroundColor: bubbleBg }}
       >
-        {content}
+        {text}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width={cfg.svgW}

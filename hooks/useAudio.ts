@@ -2,9 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { request } from "@/lib/request"
+import { MessageRole } from "@/hooks/useMessages"
 
 export type Message = {
-  role: 'sender' | 'receiver'
+  role: MessageRole
   text: string
 }
 
@@ -31,7 +32,7 @@ export function useAudio(query: AudioQuery) {
           senderVoice: query.senderVoice,
           receiverVoice: query.receiverVoice
         })
-      }),   
-    enabled: false,
+      }),
+    enabled: false
   })
 }

@@ -1,4 +1,4 @@
-export const recipients = [
+export const names = [
   {
     label: "حياتي",
     meaning: "My life"
