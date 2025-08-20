@@ -1,8 +1,8 @@
 import { OffthreadVideo, AbsoluteFill, Series } from "remotion"
-import { MessageList, type ScheduledMessage } from "./MessageList"
+import { ScheduledMessageList, type ScheduledMessage } from "./ScheduledMessageList"
 import { Header } from "./Header"
 import { gameplays } from "@/constants/gameplays"
-import { recipients } from "@/constants/recipients"
+import { names } from "@/constants/names"
 
 const CHAT_SCREEN_WIDTH = 810 // 0.75 * 1080
 const CHAT_SCREEN_START_Y = 284 // random
@@ -12,13 +12,13 @@ export const Main: React.FC<{
   sequenceDurationsInFrames: number[]
   selectedVideoIndex: number
   selectedAvatarSrc: string
-  selectedRecipientIndex: number
+  selectedNameIndex: number
 }> = ({
   scheduledGroups,
   sequenceDurationsInFrames,
   selectedVideoIndex,
   selectedAvatarSrc,
-  selectedRecipientIndex
+  selectedNameIndex
 }) => {
   return (
     <AbsoluteFill className="font-sans">
@@ -42,7 +42,7 @@ export const Main: React.FC<{
             className="bg-whatsapp relative"
           >
             <Header
-              recipientName={recipients[selectedRecipientIndex].label}
+              recipientName={names[selectedNameIndex].label}
               avatarSrc={selectedAvatarSrc}
             />
 
@@ -53,7 +53,7 @@ export const Main: React.FC<{
                   durationInFrames={sequenceDurationsInFrames[i]}
                   layout="none"
                 >
-                  <MessageList scheduledMessages={scheduledGroup} />
+                  <ScheduledMessageList scheduledMessages={scheduledGroup} />
                 </Series.Sequence>
               ))}
             </Series>

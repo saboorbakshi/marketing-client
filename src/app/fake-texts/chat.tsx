@@ -13,7 +13,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
-import { recipients } from "@/constants/recipients"
+import { names } from "@/constants/names"
 import { sentiments } from "@/constants/sentiments"
 
 export function Chat({
@@ -156,9 +156,9 @@ export function Chat({
               <SelectValue placeholder="Name" />
             </SelectTrigger>
             <SelectContent>
-              {recipients.map((recipient, index) => (
+              {names.map((name, index) => (
                 <SelectItem key={index} value={index.toString()}>
-                  {recipient.meaning}&nbsp;&nbsp;({recipient.label})
+                  {name.meaning}&nbsp;&nbsp;({name.label})
                 </SelectItem>
               ))}
             </SelectContent>
@@ -173,7 +173,7 @@ export function Chat({
               variant="sm"
               key={index}
               role={message.role}
-              content={message.textMultiline}
+              text={message.enTextMultiline}
             />
           ))}
         </div>

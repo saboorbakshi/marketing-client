@@ -3,7 +3,7 @@
 import { Player, RenderPlayPauseButton, RenderMuteButton } from "@remotion/player"
 import { Main } from "../src/remotion/Composition/Main"
 import { VIDEO_WIDTH, VIDEO_HEIGHT, FPS } from "../constants/videoConfig"
-import { ScheduledMessage } from "../src/remotion/Composition/MessageList"
+import { ScheduledMessage } from "../src/remotion/Composition/ScheduledMessageList"
 import { useCallback } from "react"
 import Image from "next/image"
 
@@ -13,7 +13,7 @@ interface RemotionPlayerProps {
     sequenceDurationsInFrames: number[]
     selectedVideoIndex: number
     selectedAvatarSrc: string
-    selectedRecipientIndex: number
+    selectedNameIndex: number
   }
   durationInFrames: number
 }
