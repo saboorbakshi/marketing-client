@@ -50,6 +50,10 @@ export default function Page() {
 
   const loadMessages = async () => {
     const { data, error } = await messagesRefetch()
+    if (error) {
+      console.log('Failed to fetch messages')
+      return
+    }
     if (data?.messages) {
       for (const message of data.messages) {
         const { content } = breakTextIntoLines(message.en, MAX_CHARS_PER_LINE)
@@ -60,6 +64,10 @@ export default function Page() {
 
   const loadAudios = async () => {
     const { data, error } = await audioRefetch()
+    if (error) {
+      console.log('Failed to fetch messages')
+      return
+    } 
     const clips = data ?? []
     setAudios(clips)
     return clips
@@ -67,6 +75,11 @@ export default function Page() {
   
   const handlePreview = async () => {
     const clips = await loadAudios()
+
+    if (!clips) {
+      console.log('No audio clips present')
+      return
+    }
 
     const input = messages.map((message: any, index: number) => {
       return {
