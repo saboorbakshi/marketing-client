@@ -5,10 +5,17 @@ type MessageProps = {
   role: MessageRole
   text: string
   variant?: "sm" | "lg"
+  dir?: "ltr" | "rtl"
 }
 
-export const Message: React.FC<MessageProps> = ({ role, text, variant = "lg" }) => {
+export const Message: React.FC<MessageProps> = ({
+  role,
+  text,
+  variant = "lg",
+  dir = "rtl"
+}) => {
   const isSend = role === MessageRole.Sender
+  const isRtl = dir === "rtl"
 
   const cfg =
     variant === "sm"
@@ -35,14 +42,14 @@ export const Message: React.FC<MessageProps> = ({ role, text, variant = "lg" }) 
           rounded: "rounded-4xl"
         }
 
-  const bubbleBg = isSend ? "#015C4B" : "#383838"
+  const bubbleBg = isSend ? "#383838" : "#015C4B"
 
   return (
     <div
-      className={`w-full flex ${isSend ? "justify-end" : "justify-start"} ${cfg.containerMt}`}
+      className={`w-full flex ${isSend ? "justify-start" : "justify-end"} ${cfg.containerMt}`}
     >
       <div
-        className={`relative text-white ${cfg.textSize} ${cfg.padY} ${cfg.padX} ${cfg.rounded} whitespace-pre-line`}
+        className={`relative text-white ltr:text-left rtl:text-right ${cfg.textSize} ${cfg.padY} ${cfg.padX} ${cfg.rounded} whitespace-pre-line`}
         style={{ backgroundColor: bubbleBg }}
       >
         {text}
@@ -53,7 +60,13 @@ export const Message: React.FC<MessageProps> = ({ role, text, variant = "lg" }) 
           viewBox="0 0 112 133"
           fill={bubbleBg}
           className={`absolute bottom-0 ${
-            isSend ? cfg.svgRight : `${cfg.svgLeft} scale-x-[-1]`
+            isRtl
+              ? isSend
+                ? `${cfg.svgRight}`
+                : `${cfg.svgLeft} scale-x-[-1]`
+              : isSend
+                ? `${cfg.svgLeft} scale-x-[-1]`
+                : `${cfg.svgRight}`
           }`}
         >
           <path d="M98.7223 129C58.7723 128.011 38.3638 121.497 6.27783 97C38.5274 68.4794 47.5816 46.2027 56.0556 1C48.7044 69.5441 54.3541 100.443 98.7223 129Z" />
