@@ -1,5 +1,11 @@
-import { MAX_CHARS_PER_LINE, MAX_LINES_PER_SCENE, FPS } from "../constants/videoConfig"
+import { MAX_CHARS_PER_LINE, MAX_LINES_PER_SCENE } from "../constants/videoConfig"
 import { MessageRole } from "@/hooks/useMessages"
+import { FPS } from "../constants/videoConfig"
+import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
+
+export function toDurationInFrames(durationInMs: number, playbackRate: number = 1): number {
+  return Math.ceil(((durationInMs / 1000) * FPS) / playbackRate)
+}
 
 export function splitTextByLength(
   text: string,
@@ -51,11 +57,11 @@ function groupByCount(counts: number[], maxCount: number): number[][] {
   return groups
 }
 
-function scheduleByDuration(durations: number[], fps: number): number[] {
+function accumulateOffsets(durations: number[]): number[] {
   let elapsedFrames = 0
   return durations.map((duration) => {
     const startFrame = elapsedFrames
-    elapsedFrames += Math.round(duration * fps)
+    elapsedFrames += duration
     return startFrame
   })
 }
@@ -64,47 +70,75 @@ export function computePlayerParameters(
   messages: {
     role: MessageRole
     text: string
-    durationInSec: number
+    audioUrl: string
+    durationInFrames: number
   }[]
 ) {
   // Step 1: split message texts into lines
-  const formattedMessages = messages.map((msg) => {
+  const wrappedMessages = messages.map((msg) => {
     const { text, numLines } = splitTextByLength(msg.text, MAX_CHARS_PER_LINE)
-    return { role: msg.role, text, durationInSec: msg.durationInSec, numLines }
+    return {
+      ...msg,
+      text,
+      numLines
+    }
   })
 
   // Step 2: group by line counts, returns indices, map groups of indices to messages
   const groups = groupByCount(
-    formattedMessages.map((msg) => msg.numLines),
+    wrappedMessages.map((msg) => msg.numLines),
     MAX_LINES_PER_SCENE
   )
   const groupedMessages = groups.map((group) =>
     group.map((i) => {
-      const { role, text, durationInSec } = formattedMessages[i]
-      return { role, text, durationInSec }
+      const { numLines, ...msg } = wrappedMessages[i]
+      return msg
     })
   )
 
   // Step 3: schedule messages using durations, returns start frames
   const scheduledGroups = groupedMessages.map((group) => {
-    const startFrames = scheduleByDuration(
-      group.map((msg) => msg.durationInSec),
-      FPS
-    )
+    const startFrames = accumulateOffsets(group.map((msg) => msg.durationInFrames))
     return group.map((msg, i) => ({
-      role: msg.role,
-      text: msg.text,
+      ...msg,
       startFrame: startFrames[i]
     }))
   })
 
   // Step 4: durations per scene
   const sequenceDurationsInFrames = groupedMessages.map((group) =>
-    group.reduce((sum, msg) => sum + Math.round(msg.durationInSec * FPS), 0)
+    group.reduce((sum, msg) => sum + msg.durationInFrames, 0)
   )
 
   // Step 5: total frames
   const totalFrames = sequenceDurationsInFrames.reduce((a, b) => a + b, 0)
 
   return { scheduledGroups, sequenceDurationsInFrames, totalFrames }
+}
+
+export function rescheduleByPlaybackRate(
+  scheduledGroups: ScheduledMessage[][],
+  audioDurationsMs: number[],
+  playbackRate: number
+) {
+  const rescheduledGroups = scheduledGroups.map((group, groupIndex) => {
+    const durations = group.map((_, i) => {
+      const durationMs = audioDurationsMs[groupIndex * group.length + i]
+      return toDurationInFrames(durationMs, playbackRate)
+    })
+    const startFrames = accumulateOffsets(durations)
+    return group.map((msg, i) => ({
+      ...msg,
+      durationInFrames: durations[i],
+      startFrame: startFrames[i]
+    }))
+  })
+
+  const sequenceDurationsInFrames = rescheduledGroups.map((group) =>
+    group.reduce((sum, msg) => sum + msg.durationInFrames, 0)
+  )
+
+  const totalFrames = sequenceDurationsInFrames.reduce((a, b) => a + b, 0)
+
+  return { rescheduledGroups, sequenceDurationsInFrames, totalFrames }
 }

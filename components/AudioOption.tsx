@@ -55,7 +55,7 @@ export function AudioOption({ label, isSelected, onClick, audioSrc }: AudioOptio
     <div
       onClick={onClick}
       className={cn(
-        "bg-transparent border p-3 flex justify-between items-center cursor-pointer transition-colors",
+        "bg-transparent border p-3 flex justify-between items-center cursor-pointer",
         isSelected
           ? "border-black text-foreground"
           : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -67,7 +67,7 @@ export function AudioOption({ label, isSelected, onClick, audioSrc }: AudioOptio
         type="button"
         onClick={handleIconClick}
         className={cn(
-          "group h-8 w-8 rounded-full border border-sidebar-border flex items-center justify-center cursor-pointer transition-colors",
+          "group h-8 w-8 rounded-full border border-sidebar-border flex items-center justify-center cursor-pointer",
           "hover:bg-black hover:border-black"
         )}
       >

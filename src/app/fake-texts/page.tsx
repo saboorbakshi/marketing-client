@@ -1,7 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { computePlayerParameters } from "../../../lib/helpers"
+import {
+  computePlayerParameters,
+  rescheduleByPlaybackRate,
+  toDurationInFrames
+} from "../../../lib/helpers"
 import { maleVoices, femaleVoices } from "@/constants/voices"
 import { RemotionPlayer } from "@/components/RemotionPlayer"
 import { Button } from "@/components/ui/button"
@@ -15,11 +19,12 @@ import { useAudio } from "@/hooks/useAudio"
 import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
 import { useMessages } from "@/hooks/useMessages"
 import { splitTextByLength } from "../../../lib/helpers"
-import { MAX_CHARS_PER_LINE } from "@/constants/videoConfig"
+import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
+import { cn } from "@/lib/utils"
 
 export default function Page() {
   // header
-  const [selectedNameIndex, setSelectedNameIndex] = useState<number | undefined>()
+  const [selectedNameIndex, setSelectedNameIndex] = useState<number>(0)
   const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
   // chat
   const [selectedSentiment, setSelectedSentiment] = useState<string | undefined>()
@@ -29,18 +34,19 @@ export default function Page() {
   // voices
   const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number>(0)
   const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number>(0)
-  // fetch
+  // fetch (explicit types + null)
   const [messages, setMessages] = useState<any[]>([])
   const [audios, setAudios] = useState<any[]>([])
   // player
+  const [selectedPlaybackRate, setSelectedPlaybackRate] = useState(PLAYBACK_RATES[0])
   const [scheduledGroups, setScheduledGroups] = useState<ScheduledMessage[][]>([])
   const [sequenceDurationsInFrames, setSequenceDurationsInFrames] = useState<number[]>([])
   const [durationInFrames, setDurationInFrames] = useState(120)
 
   const { isFetching: isAudioFetching, refetch: audioRefetch } = useAudio({
     messages: messages.map((message: any) => ({ role: message.role, text: message.arText })),
-    senderVoice: femaleVoices[selectedFemaleVoiceIndex].label,
-    receiverVoice: maleVoices[selectedMaleVoiceIndex].label
+    senderVoice: femaleVoices[selectedFemaleVoiceIndex].value,
+    receiverVoice: maleVoices[selectedMaleVoiceIndex].value
   })
 
   const { isFetching: isMessagesFetching, refetch: messagesRefetch } = useMessages({
@@ -51,23 +57,25 @@ export default function Page() {
   const loadMessages = async () => {
     const { data, error } = await messagesRefetch()
     if (error) {
-      console.log('Failed to fetch messages')
+      console.log("Failed to fetch messages")
       return
     }
     if (data?.messages) {
+      const msgs: any[] = []
       for (const message of data.messages) {
         const { text } = splitTextByLength(message.en, MAX_CHARS_PER_LINE)
-        messages.push({ role: message.role, enTextMultiline: text, arText: message.ar })
+        msgs.push({ role: message.role, enTextMultiline: text, arText: message.ar })
       }
+      setMessages(msgs)
     }
   }
 
   const loadAudios = async () => {
     const { data, error } = await audioRefetch()
     if (error) {
-      console.log('Failed to fetch messages')
+      console.log("Failed to fetch messages")
       return
-    } 
+    }
     const clips = data ?? []
     setAudios(clips)
     return clips
@@ -76,8 +84,8 @@ export default function Page() {
   const handlePreview = async () => {
     const clips = await loadAudios()
 
-    if (!clips) {
-      console.log('No audio clips present')
+    if (!clips?.length) {
+      console.log("No audio clips present")
       return
     }
 
@@ -85,13 +93,30 @@ export default function Page() {
       return {
         role: message.role,
         text: message.arText,
-        durationInSec: clips[index].durationMs / 1000
+        audioUrl: clips[index].url,
+        durationInFrames: toDurationInFrames(clips[index].durationMs, selectedPlaybackRate)
       }
     })
 
     const { scheduledGroups, sequenceDurationsInFrames, totalFrames } =
       computePlayerParameters(input)
     setScheduledGroups(scheduledGroups)
+    setSequenceDurationsInFrames(sequenceDurationsInFrames)
+    setDurationInFrames(totalFrames)
+  }
+
+  const handlePlaybackRateSelect = (playbackRate: number) => {
+    setSelectedPlaybackRate(playbackRate)
+
+    if (!scheduledGroups.length) return
+
+    const { rescheduledGroups, sequenceDurationsInFrames, totalFrames } =
+      rescheduleByPlaybackRate(
+        scheduledGroups,
+        audios.map((audio) => audio.durationMs),
+        playbackRate
+      )
+    setScheduledGroups(rescheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
     setDurationInFrames(totalFrames)
   }
@@ -162,25 +187,42 @@ export default function Page() {
             onClick={handlePreview}
             disabled={isAudioFetching}
           >
-            {isAudioFetching ? "Loading..." : "Render"}
+            {isAudioFetching ? "Loading..." : "Preview"}
           </Button>
         </div>
       </div>
 
       {/* Right column */}
       <div className="flex flex-col w-[35%] items-center justify-center">
-        <div className="w-[75%]">
+        <div className="w-[75%] flex flex-col gap-4">
           <RemotionPlayer
             inputProps={{
               scheduledGroups: scheduledGroups,
               sequenceDurationsInFrames: sequenceDurationsInFrames,
+              selectedPlaybackRate: selectedPlaybackRate,
               selectedVideoIndex: selectedVideoIndex,
               selectedAvatarSrc: selectedAvatarSrc,
-              selectedNameIndex: selectedNameIndex ?? 0
+              selectedNameIndex: selectedNameIndex
             }}
             durationInFrames={durationInFrames}
           />
-          <Button size="lg" className="w-full mt-4">
+          <div className="flex w-full gap-4">
+            {PLAYBACK_RATES.map((playbackRate) => (
+              <div
+                key={playbackRate}
+                onClick={() => handlePlaybackRateSelect(playbackRate)}
+                className={cn(
+                  "flex-1 bg-transparent border h-12 flex justify-center items-center cursor-pointer",
+                  selectedPlaybackRate === playbackRate
+                    ? "border-black text-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                )}
+              >
+                {playbackRate}x
+              </div>
+            ))}
+          </div>
+          <Button size="lg" className="w-full">
             Download
           </Button>
         </div>

@@ -7,13 +7,16 @@ import { ScheduledMessage } from "../src/remotion/Composition/ScheduledMessageLi
 import { useCallback } from "react"
 import Image from "next/image"
 
+const ICON_SIZE = 24
+
 interface RemotionPlayerProps {
   inputProps: {
     scheduledGroups: ScheduledMessage[][]
     sequenceDurationsInFrames: number[]
+    selectedPlaybackRate: number
     selectedVideoIndex: number
     selectedAvatarSrc: string
-    selectedNameIndex: number
+    selectedNameIndex: number 
   }
   durationInFrames: number
 }
@@ -25,12 +28,12 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
   const renderPlayPauseButton: RenderPlayPauseButton = useCallback(
     ({ playing, isBuffering }) => {
       if (playing && isBuffering) {
-        return <Image src="/icons/pause.svg" alt="check" width={24} height={24} />
+        return <Image src="/icons/pause.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
       }
       if (playing) {
-        return <Image src="/icons/pause-white.svg" alt="check" width={24} height={24} />
+        return <Image src="/icons/pause-white.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
       }
-      return <Image src="/icons/play-white.svg" alt="check" width={24} height={24} />
+      return <Image src="/icons/play-white.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
     },
     []
   )
@@ -38,10 +41,10 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
   const renderMuteButton: RenderMuteButton = useCallback(({ muted, volume }) => {
     const isMutedOrVolumeZero = muted || volume === 0
     if (isMutedOrVolumeZero) {
-      return <Image src="/icons/volume-off.svg" alt="check" width={24} height={24} />
+      return <Image src="/icons/volume-off.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
     }
 
-    return <Image src="/icons/volume-on.svg" alt="check" width={24} height={24} />
+    return <Image src="/icons/volume-on.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
   }, [])
 
   return (
