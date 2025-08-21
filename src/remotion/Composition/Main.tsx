@@ -1,4 +1,4 @@
-import { OffthreadVideo, AbsoluteFill, Series } from "remotion"
+import { OffthreadVideo, AbsoluteFill, Series, Audio, staticFile } from "remotion"
 import { ScheduledMessageList, type ScheduledMessage } from "./ScheduledMessageList"
 import { Header } from "./Header"
 import { gameplays } from "@/constants/gameplays"
@@ -10,12 +10,14 @@ const CHAT_SCREEN_START_Y = 284 // random
 export const Main: React.FC<{
   scheduledGroups: ScheduledMessage[][]
   sequenceDurationsInFrames: number[]
+  selectedPlaybackRate: number
   selectedVideoIndex: number
   selectedAvatarSrc: string
   selectedNameIndex: number
 }> = ({
   scheduledGroups,
   sequenceDurationsInFrames,
+  selectedPlaybackRate,
   selectedVideoIndex,
   selectedAvatarSrc,
   selectedNameIndex
@@ -45,15 +47,18 @@ export const Main: React.FC<{
               recipientName={names[selectedNameIndex].label}
               avatarSrc={selectedAvatarSrc}
             />
-
+            <Audio src={staticFile("/sounds/notification.mp3")} volume={0.4} />
             <Series>
               {scheduledGroups.map((scheduledGroup, i) => (
                 <Series.Sequence
-                  key={`scene-${i}`}
+                  key={i}
                   durationInFrames={sequenceDurationsInFrames[i]}
                   layout="none"
                 >
-                  <ScheduledMessageList scheduledMessages={scheduledGroup} />
+                  <ScheduledMessageList
+                    scheduledMessages={scheduledGroup}
+                    playbackRate={selectedPlaybackRate}
+                  />
                 </Series.Sequence>
               ))}
             </Series>
