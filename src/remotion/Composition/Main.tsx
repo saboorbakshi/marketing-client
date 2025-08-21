@@ -23,7 +23,7 @@ export const Main: React.FC<{
   selectedNameIndex
 }) => {
   return (
-    <AbsoluteFill className="font-sans">
+    <AbsoluteFill dir="rtl" className="font-sans">
       {/* Background video */}
       <AbsoluteFill>
         <OffthreadVideo

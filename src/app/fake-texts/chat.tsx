@@ -128,6 +128,7 @@ export function Chat({
         <div className="h-full aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
           {messages.map((message: any, index: number) => (
             <Message
+              dir="ltr"
               variant="sm"
               key={index}
               role={message.role}

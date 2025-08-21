@@ -12,9 +12,9 @@ export const Header: React.FC<{ recipientName: string; avatarSrc: string }> = ({
   avatarSrc
 }) => {
   return (
-    <div className="w-full flex justify-between items-center px-4 py-6 bg-[#212121]">
+    <div className="w-full flex justify-between items-center p-6 bg-[#212121]">
       <div className="flex items-center gap-4">
-        <Icon src="/icons/chevron-left.svg" />
+        <Icon src="/icons/chevron-right.svg" />
         <Img
           src={staticFile(avatarSrc)}
           style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
