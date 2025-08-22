@@ -16,7 +16,9 @@ const messages = Array.from({ length: 30 }, (_, i) => ({
   text: i.toString(),
   audioUrl:
     "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/30fe891c6e1b4c209607b0f940ae6447/1.mp3",
-  durationInFrames: 128
+  durationInFrames: 128,
+  hasTail: true,
+  isOnlyEmojis: false
 }))
 
 export const RemotionRoot: React.FC = () => {

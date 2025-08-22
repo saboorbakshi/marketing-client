@@ -2,9 +2,22 @@ import { MAX_CHARS_PER_LINE, MAX_LINES_PER_SCENE } from "../constants/videoConfi
 import { MessageRole } from "@/hooks/useMessages"
 import { FPS } from "../constants/videoConfig"
 import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
+import emojiRegex from "emoji-regex"
 
 export function toDurationInFrames(durationInMs: number, playbackRate: number = 1): number {
   return Math.ceil(((durationInMs / 1000) * FPS) / playbackRate)
+}
+
+export function computeTailFlags(roles: MessageRole[]): boolean[] {
+  return roles.map((role, i) => (i < roles.length - 1 ? role !== roles[i + 1] : true))
+}
+
+export function isOnlyEmojis(text: string): boolean {
+  const regex = emojiRegex()
+  const trimmed = text.trim()
+  const numMatches = trimmed.match(regex)?.length || 0
+  const remaining = trimmed.replace(regex, "").replace(/\s+/g, "")
+  return numMatches > 0 && numMatches <= 3 && remaining === ""
 }
 
 export function splitTextByLength(
@@ -72,6 +85,8 @@ export function computePlayerParameters(
     text: string
     audioUrl: string
     durationInFrames: number
+    isOnlyEmojis: boolean
+    hasTail: boolean
   }[]
 ) {
   // Step 1: split message texts into lines
