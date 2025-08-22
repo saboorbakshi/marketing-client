@@ -9,6 +9,8 @@ export type ScheduledMessage = {
   audioUrl: string
   durationInFrames: number
   startFrame: number
+  isOnlyEmojis: boolean
+  hasTail: boolean
 }
 
 type ScheduledMessageListProps = {
@@ -24,9 +26,17 @@ export function ScheduledMessageList({
 
   return (
     <div className="w-full p-6">
-      {scheduledMessages.map(({ role, text, startFrame }) => {
+      {scheduledMessages.map(({ role, text, startFrame, hasTail, isOnlyEmojis }) => {
         const isVisible = frame >= startFrame
-        return isVisible ? <Message key={startFrame} role={role} text={text} /> : null
+        return isVisible ? (
+          <Message
+            key={startFrame}
+            role={role}
+            text={text}
+            isOnlyEmojis={isOnlyEmojis}
+            hasTail={hasTail}
+          />
+        ) : null
       })}
       <Series>
         {scheduledMessages.map(({ audioUrl, durationInFrames }) => (

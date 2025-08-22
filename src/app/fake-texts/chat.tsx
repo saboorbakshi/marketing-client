@@ -133,6 +133,8 @@ export function Chat({
               key={index}
               role={message.role}
               text={message.enTextMultiline}
+              isOnlyEmojis={message.isOnlyEmojis}
+              hasTail={message.hasTail}
             />
           ))}
         </div>

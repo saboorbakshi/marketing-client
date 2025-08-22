@@ -3,6 +3,8 @@
 import { useState } from "react"
 import {
   computePlayerParameters,
+  computeTailFlags,
+  isOnlyEmojis,
   rescheduleByPlaybackRate,
   toDurationInFrames
 } from "../../../lib/helpers"
@@ -62,10 +64,17 @@ export default function Page() {
     }
     if (data?.messages) {
       const msgs: any[] = []
-      for (const message of data.messages) {
-        const { text } = splitTextByLength(message.en, MAX_CHARS_PER_LINE)
-        msgs.push({ role: message.role, enTextMultiline: text, arText: message.ar })
-      }
+      const tailFlags = computeTailFlags(data.messages.map((msg: any) => msg.role))
+      data.messages.forEach((msg: any, i: number) => {
+        const { text } = splitTextByLength(msg.en, MAX_CHARS_PER_LINE)
+        msgs.push({
+          role: msg.role,
+          enTextMultiline: text,
+          arText: msg.ar,
+          isOnlyEmojis: isOnlyEmojis(msg.ar),
+          hasTail: tailFlags[i]
+        })
+      })
       setMessages(msgs)
     }
   }
@@ -89,12 +98,14 @@ export default function Page() {
       return
     }
 
-    const input = messages.map((message: any, index: number) => {
+    const input = messages.map((msg: any, i: number) => {
       return {
-        role: message.role,
-        text: message.arText,
-        audioUrl: clips[index].url,
-        durationInFrames: toDurationInFrames(clips[index].durationMs, selectedPlaybackRate)
+        role: msg.role,
+        text: msg.arText,
+        audioUrl: clips[i].url,
+        durationInFrames: toDurationInFrames(clips[i].durationMs, selectedPlaybackRate),
+        isOnlyEmojis: msg.isOnlyEmojis,
+        hasTail: msg.hasTail
       }
     })
 
@@ -187,7 +198,7 @@ export default function Page() {
             onClick={handlePreview}
             disabled={isAudioFetching}
           >
-            {isAudioFetching ? "Loading..." : "Preview"}
+            {isAudioFetching ? "Loading..." : "Generate video"}
           </Button>
         </div>
       </div>
