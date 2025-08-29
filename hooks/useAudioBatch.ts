@@ -3,24 +3,20 @@
 import { useQuery } from "@tanstack/react-query"
 import { request } from "@/lib/request"
 import { MessageRole } from "@/hooks/useMessages"
+import { AudioResponse } from "@/hooks/useAudioSingle"
 
 export type Message = {
   role: MessageRole
   text: string
 }
 
-export type AudioQuery = {
+export type AudioBatchQuery = {
   messages: Message[]
   senderVoice: string
   receiverVoice: string
 }
 
-export type AudioResponse = {
-  url: string
-  durationMs: number
-}
-
-export function useAudio(query: AudioQuery) {
+export function useAudioBatch(query: AudioBatchQuery) {
   return useQuery<AudioResponse[]>({
     queryKey: ["audio", query.messages, query.senderVoice, query.receiverVoice],
     queryFn: () =>

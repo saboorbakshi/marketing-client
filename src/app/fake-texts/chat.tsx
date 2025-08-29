@@ -21,8 +21,8 @@ export function Chat({
   setSelectedNameIndex,
   messages,
   setMessages,
-  selectedSentiment,
-  setSelectedSentiment,
+  selectedSentimentIndex,
+  setSelectedSentimentIndex,
   selectedNumMessages,
   setSelectedNumMessages,
   handleGenerateMessages,
@@ -30,12 +30,12 @@ export function Chat({
 }: {
   selectedAvatarSrc: string
   setSelectedAvatarSrc: (src: string) => void
-  selectedNameIndex: number | undefined
+  selectedNameIndex: number
   setSelectedNameIndex: (index: number) => void
   messages: any
   setMessages: (messages: any) => void
-  selectedSentiment: string | undefined
-  setSelectedSentiment: (sentiment: string) => void
+  selectedSentimentIndex: number
+  setSelectedSentimentIndex: (index: number) => void
   selectedNumMessages: number | undefined
   setSelectedNumMessages: (numMessages: number | undefined) => void
   handleGenerateMessages: () => void
@@ -46,17 +46,17 @@ export function Chat({
       <div className="w-full flex flex-col gap-20">
         <div className="flex flex-col gap-4">
           <Select
-            value={selectedSentiment}
-            onValueChange={(value) => setSelectedSentiment(value)}
+            value={selectedSentimentIndex.toString()}
+            onValueChange={(value) => setSelectedSentimentIndex(Number(value))}
           >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Sentiment" />
             </SelectTrigger>
             <SelectContent>
-              {sentiments.map((sentiment) => (
+              {sentiments.map((sentiment, index) => (
                 <SelectItem
-                  key={sentiment.value}
-                  value={sentiment.value}
+                  key={index}
+                  value={index.toString()}
                   className="flex items-center gap-2"
                 >
                   {sentiment.emoji} <span>{sentiment.label}</span>
@@ -107,7 +107,7 @@ export function Chat({
             ))}
           </div>
           <Select
-            value={selectedNameIndex?.toString() ?? ""}
+            value={selectedNameIndex.toString()}
             onValueChange={(value) => setSelectedNameIndex(Number(value))}
           >
             <SelectTrigger className="w-full">

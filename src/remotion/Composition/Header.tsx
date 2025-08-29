@@ -7,8 +7,8 @@ const Icon: React.FC<{ src: string }> = ({ src }) => {
   return <Img src={staticFile(src)} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
 }
 
-export const Header: React.FC<{ recipientName: string; avatarSrc: string }> = ({
-  recipientName,
+export const Header: React.FC<{ name: string; avatarSrc: string }> = ({
+  name,
   avatarSrc
 }) => {
   return (
@@ -20,7 +20,7 @@ export const Header: React.FC<{ recipientName: string; avatarSrc: string }> = ({
           style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
           className="rounded-full"
         />
-        <div className="text-4xl text-white font-medium">{recipientName}</div>
+        <div className="text-4xl text-white font-medium">{name}</div>
       </div>
 
       <div className="flex items-center gap-10">

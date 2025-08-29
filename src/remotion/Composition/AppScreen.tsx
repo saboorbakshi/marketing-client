@@ -1,0 +1,36 @@
+import { Img, staticFile } from "remotion"
+
+const ICON_SIZE = 40
+
+const Icon: React.FC<{ src: string }> = ({ src }) => {
+  return (
+    <div className="bg-[#F2F2F2] rounded-full p-5">
+      <Img src={staticFile(src)} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
+    </div>
+  )
+}
+
+export const AppScreen = ({
+  text,
+  sentimentEmoji
+}: {
+  text: string
+  sentimentEmoji: string
+}) => {
+  return (
+    <div className="w-full flex flex-col gap-8 p-12">
+      <div className="flex items-center justify-between">
+        <Icon src="/icons/app-arrow-right.svg" />
+        <Icon src="/icons/app-add.svg" />
+      </div>
+      <div className="w-full aspect-square bg-whatsapp rounded-[48px] mb-6"></div>
+      <div className="flex justify-between gap-8 ">
+        <div className="border-2 border-[#EBEBEB] rounded-full text-4xl p-4 h-fit">
+          {sentimentEmoji}
+        </div>
+        <div className="text-[#222222] text-4xl">{text}</div>
+        <Img src={staticFile("/icons/app-copy.svg")} style={{ width: 56, height: 56 }} />
+      </div>
+    </div>
+  )
+}

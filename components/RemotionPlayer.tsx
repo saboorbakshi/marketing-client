@@ -6,17 +6,20 @@ import { VIDEO_WIDTH, VIDEO_HEIGHT, FPS } from "../constants/videoConfig"
 import { ScheduledMessage } from "../src/remotion/Composition/ScheduledMessageList"
 import { useCallback } from "react"
 import Image from "next/image"
+import { Callout } from "@/src/app/fake-texts/page"
 
 const ICON_SIZE = 24
 
 interface RemotionPlayerProps {
   inputProps: {
+    callout: Callout | undefined
+    splitIndex: number | undefined
     scheduledGroups: ScheduledMessage[][]
     sequenceDurationsInFrames: number[]
     selectedPlaybackRate: number
     selectedVideoIndex: number
     selectedAvatarSrc: string
-    selectedNameIndex: number 
+    selectedNameIndex: number
   }
   durationInFrames: number
 }
@@ -31,9 +34,18 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
         return <Image src="/icons/pause.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
       }
       if (playing) {
-        return <Image src="/icons/pause-white.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
+        return (
+          <Image
+            src="/icons/pause-white.svg"
+            alt="check"
+            width={ICON_SIZE}
+            height={ICON_SIZE}
+          />
+        )
       }
-      return <Image src="/icons/play-white.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
+      return (
+        <Image src="/icons/play-white.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
+      )
     },
     []
   )
@@ -41,7 +53,9 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
   const renderMuteButton: RenderMuteButton = useCallback(({ muted, volume }) => {
     const isMutedOrVolumeZero = muted || volume === 0
     if (isMutedOrVolumeZero) {
-      return <Image src="/icons/volume-off.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
+      return (
+        <Image src="/icons/volume-off.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
+      )
     }
 
     return <Image src="/icons/volume-on.svg" alt="check" width={ICON_SIZE} height={ICON_SIZE} />
