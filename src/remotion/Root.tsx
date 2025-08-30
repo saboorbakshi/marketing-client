@@ -31,7 +31,7 @@ const callout = {
 }
 
 export const RemotionRoot: React.FC = () => {
-  const { scheduledGroups, sequenceDurationsInFrames, totalFrames, splitIndex } = useMemo(
+  const { scheduledGroups, sequenceDurationsInFrames, totalFrames, calloutPlacement } = useMemo(
     () => computePlayerParameters(messages, highlightIndex),
     []
   )
@@ -42,7 +42,7 @@ export const RemotionRoot: React.FC = () => {
       component={Main}
       defaultProps={{
         callout,
-        splitIndex,
+        splitIndex: calloutPlacement.groupIndex,
         scheduledGroups,
         sequenceDurationsInFrames,
         selectedPlaybackRate,

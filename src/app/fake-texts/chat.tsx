@@ -14,13 +14,15 @@ import { Message } from "@/src/remotion/Composition/Message"
 import { names } from "@/constants/names"
 import { sentiments } from "@/constants/sentiments"
 
+const MIN_MSGS = 8
+const MAX_MSGS = 30
+
 export function Chat({
+  messages,
   selectedAvatarSrc,
   setSelectedAvatarSrc,
   selectedNameIndex,
   setSelectedNameIndex,
-  messages,
-  setMessages,
   selectedSentimentIndex,
   setSelectedSentimentIndex,
   selectedNumMessages,
@@ -28,12 +30,11 @@ export function Chat({
   handleGenerateMessages,
   isMessagesLoading
 }: {
+  messages: any[]
   selectedAvatarSrc: string
   setSelectedAvatarSrc: (src: string) => void
   selectedNameIndex: number
   setSelectedNameIndex: (index: number) => void
-  messages: any
-  setMessages: (messages: any) => void
   selectedSentimentIndex: number
   setSelectedSentimentIndex: (index: number) => void
   selectedNumMessages: number | undefined
@@ -65,7 +66,7 @@ export function Chat({
             </SelectContent>
           </Select>
           <Input
-            placeholder="Number of messages (8-30)"
+            placeholder={`Number of messages (${MIN_MSGS}-${MAX_MSGS})`}
             type="number"
             value={selectedNumMessages ?? ""}
             onChange={(e) =>
@@ -73,12 +74,12 @@ export function Chat({
                 e.target.value === ""
                   ? undefined
                   : isNaN(Number(e.target.value))
-                    ? 8
+                    ? MIN_MSGS
                     : Number(e.target.value)
               )
             }
-            min={8}
-            max={30}
+            min={MIN_MSGS}
+            max={MAX_MSGS}
           />
           <Button
             onClick={handleGenerateMessages}

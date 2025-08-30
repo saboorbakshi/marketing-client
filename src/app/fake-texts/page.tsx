@@ -26,6 +26,11 @@ import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
 import { cn } from "@/lib/utils"
 import { sentiments } from "@/constants/sentiments"
 
+export type CalloutPlacement = {
+  groupIndex: number
+  indexInGroup: number
+}
+
 export type Callout = {
   text: string
   sentimentEmoji: string
@@ -53,9 +58,9 @@ export default function Page() {
   const [audios, setAudios] = useState<AudioResponse[]>([])
   const [calloutAudio, setCalloutAudio] = useState<AudioResponse | null>(null)
   // player
-  const [callout, setCallout] = useState<Callout | undefined>(undefined)
-  const [splitIndex, setSplitIndex] = useState<number | undefined>(undefined)
-  const [highlightIndex, setHighlightIndex] = useState<number | undefined>(undefined)
+  const [highlightIndex, setHighlightIndex] = useState<number | null>(null)
+  const [callout, setCallout] = useState<Callout | null>(null)
+  const [calloutPlacement, setCalloutPlacement] = useState<CalloutPlacement | null>(null)
   const [selectedPlaybackRate, setSelectedPlaybackRate] = useState(PLAYBACK_RATES[0])
   const [scheduledGroups, setScheduledGroups] = useState<ScheduledMessage[][]>([])
   const [sequenceDurationsInFrames, setSequenceDurationsInFrames] = useState<number[]>([])
@@ -162,26 +167,25 @@ export default function Page() {
       }
     })
 
-    const { scheduledGroups, sequenceDurationsInFrames, totalFrames, splitIndex } =
+    const { scheduledGroups, sequenceDurationsInFrames, totalFrames, calloutPlacement } =
       computePlayerParameters(msgs, highlightIndex)
     setScheduledGroups(scheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
     setDurationInFrames(totalFrames)
-    setSplitIndex(splitIndex)
+    setCalloutPlacement(calloutPlacement)
   }
 
   const handlePlaybackRateSelect = (playbackRate: number) => {
     setSelectedPlaybackRate(playbackRate)
 
-    if (!callout || !calloutAudio || !highlightIndex || !splitIndex) return
+    if (!scheduledGroups.length || !callout || !calloutAudio || !calloutPlacement) return
 
     const { rescheduledGroups, sequenceDurationsInFrames, totalFrames } =
       rescheduleByPlaybackRate(
         scheduledGroups,
+        calloutPlacement,
         audios.map((audio) => audio.durationMs),
-        playbackRate,
-        highlightIndex,
-        splitIndex
+        playbackRate
       )
     setScheduledGroups(rescheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
@@ -206,16 +210,15 @@ export default function Page() {
           <div className="flex-1 min-h-0">
             <TabsContent value="prompt" className="h-full overflow-auto">
               <Chat
+                messages={messages}
                 selectedAvatarSrc={selectedAvatarSrc}
                 setSelectedAvatarSrc={setSelectedAvatarSrc}
                 selectedNameIndex={selectedNameIndex}
                 setSelectedNameIndex={setSelectedNameIndex}
-                setMessages={setMessages}
                 selectedSentimentIndex={selectedSentimentIndex}
                 setSelectedSentimentIndex={setSelectedSentimentIndex}
                 selectedNumMessages={selectedNumMessages}
                 setSelectedNumMessages={setSelectedNumMessages}
-                messages={messages}
                 handleGenerateMessages={loadMessages}
                 isMessagesLoading={isMessagesFetching}
               />
@@ -269,7 +272,7 @@ export default function Page() {
           <RemotionPlayer
             inputProps={{
               callout: callout,
-              splitIndex: splitIndex,
+              splitIndex: calloutPlacement?.groupIndex ?? null,
               scheduledGroups: scheduledGroups,
               sequenceDurationsInFrames: sequenceDurationsInFrames,
               selectedPlaybackRate: selectedPlaybackRate,

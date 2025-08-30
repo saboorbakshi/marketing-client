@@ -21,8 +21,8 @@ loadFont({
 })
 
 export const Main: React.FC<{
-  callout: Callout | undefined
-  splitIndex: number | undefined
+  callout: Callout | null
+  splitIndex: number | null
   scheduledGroups: ScheduledMessage[][]
   sequenceDurationsInFrames: number[]
   selectedPlaybackRate: number
@@ -74,11 +74,10 @@ export const Main: React.FC<{
               <Audio src={notificationSrc} volume={0.4} />
             </Sequence>
             {callout &&
-              splitIndex !== undefined &&
+              splitIndex !== null &&
               (() => {
-                const postCalloutIndex = splitIndex + 1
-                const before = scheduledGroups.slice(0, postCalloutIndex)
-                const after = scheduledGroups.slice(postCalloutIndex)
+                const before = scheduledGroups.slice(0, splitIndex + 1)
+                const after = scheduledGroups.slice(splitIndex + 1)
                 return (
                   <Series>
                     {/* Chat before */}

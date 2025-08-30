@@ -12,8 +12,8 @@ const ICON_SIZE = 24
 
 interface RemotionPlayerProps {
   inputProps: {
-    callout: Callout | undefined
-    splitIndex: number | undefined
+    callout: Callout | null
+    splitIndex: number | null
     scheduledGroups: ScheduledMessage[][]
     sequenceDurationsInFrames: number[]
     selectedPlaybackRate: number
