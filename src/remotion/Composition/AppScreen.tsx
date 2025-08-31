@@ -24,11 +24,13 @@ export const AppScreen = ({
         <Icon src="/icons/app-add.svg" />
       </div>
       <div className="w-full aspect-square bg-whatsapp rounded-[48px] mb-6"></div>
-      <div className="flex justify-between gap-8 ">
-        <div className="border-2 border-[#EBEBEB] rounded-full text-4xl p-4 h-fit">
-          {sentimentEmoji}
+      <div className="flex justify-between gap-8">
+        <div className="flex gap-8">
+          <div className="border-2 border-[#EBEBEB] rounded-full text-4xl p-4 h-fit">
+            {sentimentEmoji}
+          </div>
+          <div className="text-[#222222] text-4xl">{text}</div>
         </div>
-        <div className="text-[#222222] text-4xl">{text}</div>
         <Img src={staticFile("/icons/app-copy.svg")} style={{ width: 56, height: 56 }} />
       </div>
     </div>
