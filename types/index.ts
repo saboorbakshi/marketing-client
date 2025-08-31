@@ -21,3 +21,5 @@ export type ScheduledMessage = {
   isOnlyEmojis: boolean
   hasTail: boolean
 }
+
+export type ScheduledGroup = ScheduledMessage[]

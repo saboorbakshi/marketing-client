@@ -18,18 +18,20 @@ loadFont({
 
 export const Main: React.FC<{
   callout: Callout | null
-  splitIndex: number | null
-  scheduledGroups: ScheduledMessage[][]
-  sequenceDurationsInFrames: number[]
+  preCalloutGroups: ScheduledMessage[][]
+  postCalloutGroups: ScheduledMessage[][]
+  preCalloutDurations: number[]
+  postCalloutDurations: number[]
   selectedPlaybackRate: number
   selectedVideoIndex: number
   selectedAvatarSrc: string
   selectedNameIndex: number
 }> = ({
   callout,
-  splitIndex,
-  scheduledGroups,
-  sequenceDurationsInFrames,
+  preCalloutGroups,
+  postCalloutGroups,
+  preCalloutDurations,
+  postCalloutDurations,
   selectedPlaybackRate,
   selectedVideoIndex,
   selectedAvatarSrc,
@@ -70,21 +72,18 @@ export const Main: React.FC<{
               <Audio src={notificationSrc} volume={0.4} />
             </Sequence>
             {callout &&
-              splitIndex !== null &&
               (() => {
-                const before = scheduledGroups.slice(0, splitIndex)
-                const after = scheduledGroups.slice(splitIndex)
                 return (
                   <Series>
                     {/* Chat before */}
-                    {before.map((scheduledGroup, i) => (
+                    {preCalloutGroups.map((group, i) => (
                       <Series.Sequence
                         key={`before-${i}`}
-                        durationInFrames={sequenceDurationsInFrames[i]}
+                        durationInFrames={preCalloutDurations[i]}
                         layout="none"
                       >
                         <ScheduledMessageList
-                          scheduledMessages={scheduledGroup}
+                          scheduledMessages={group}
                           playbackRate={selectedPlaybackRate}
                         />
                       </Series.Sequence>
@@ -109,14 +108,14 @@ export const Main: React.FC<{
                     </Series.Sequence>
 
                     {/* Chat after */}
-                    {after.map((scheduledGroup, i) => (
+                    {postCalloutGroups.map((group, i) => (
                       <Series.Sequence
                         key={`after-${i}`}
-                        durationInFrames={sequenceDurationsInFrames[before.length + i]}
+                        durationInFrames={postCalloutDurations[i]}
                         layout="none"
                       >
                         <ScheduledMessageList
-                          scheduledMessages={scheduledGroup}
+                          scheduledMessages={group}
                           playbackRate={selectedPlaybackRate}
                         />
                       </Series.Sequence>
