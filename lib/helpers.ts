@@ -170,12 +170,6 @@ export function rescheduleGroupsByPlaybackRate(
   audioDurationsMs: number[],
   playbackRate: number
 ) {
-  console.log("scheduledGroups", scheduledGroups)
-  console.log("calloutPlacement", calloutPlacement)
-  console.log("calloutDurationInFrames", calloutDurationInFrames)
-  console.log("playbackRate", playbackRate)
-  console.log("audioDurationsMs", audioDurationsMs)
-
   const groupIndex = calloutPlacement.groupIndex
   const indexInGroup = calloutPlacement.indexInGroup
 
@@ -208,10 +202,6 @@ export function rescheduleGroupsByPlaybackRate(
 
   const totalFrames =
     sequenceDurationsInFrames.reduce((a, b) => a + b, 0) + calloutDurationInFrames
-
-  console.log("totalFrames", totalFrames)
-  console.log("sequenceDurationsInFrames", sequenceDurationsInFrames)
-  console.log("rescheduledGroups", rescheduledGroups)
 
   return { rescheduledGroups, sequenceDurationsInFrames, totalFrames }
 }
