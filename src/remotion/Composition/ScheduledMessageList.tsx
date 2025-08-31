@@ -15,7 +15,7 @@ export function ScheduledMessageList({
   const frame = useCurrentFrame()
 
   return (
-    <div className="w-full p-6">
+    <div className="w-full p-6 bg-whatsapp">
       {scheduledMessages.map(({ role, text, startFrame, hasTail, isOnlyEmojis }, i) => {
         const isVisible = frame >= startFrame
         return isVisible ? (

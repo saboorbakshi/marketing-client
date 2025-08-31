@@ -18,7 +18,7 @@ export const AppScreen = ({
   sentimentEmoji: string
 }) => {
   return (
-    <div className="w-full flex flex-col gap-8 p-12">
+    <div className="w-full flex flex-col gap-8 p-12 bg-white">
       <div className="flex items-center justify-between">
         <Icon src="/icons/app-arrow-right.svg" />
         <Icon src="/icons/app-add.svg" />
