@@ -1,19 +1,15 @@
 import { OffthreadVideo, AbsoluteFill, Series, Audio, staticFile, Sequence } from "remotion"
-import { ScheduledMessageList, type ScheduledMessage } from "./ScheduledMessageList"
+import { ScheduledMessageList } from "./ScheduledMessageList"
 import { useAudioData } from "@remotion/media-utils"
 import { Header } from "./Header"
 import { gameplays } from "@/constants/gameplays"
 import { names } from "@/constants/names"
-import { FPS } from "@/constants/videoConfig"
+import { CHAT_SCREEN_START_Y, CHAT_SCREEN_WIDTH, FPS } from "@/constants/videoConfig"
 import { AppScreen } from "./AppScreen"
 import { loadFont } from "@remotion/fonts"
-import { Callout } from "@/src/app/fake-texts/page"
-
-const CHAT_SCREEN_WIDTH = 810 // 0.75 * 1080
-const CHAT_SCREEN_START_Y = 284 // estimate
+import { Callout, ScheduledMessage } from "@/types"
 
 const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
-
 loadFont({
   family: SF_ARABIC_ROUNDED,
   url: staticFile("/fonts/SF-Arabic-Rounded.ttf"),

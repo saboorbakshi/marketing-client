@@ -13,9 +13,7 @@ import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
 import { names } from "@/constants/names"
 import { sentiments } from "@/constants/sentiments"
-
-const MIN_MSGS = 8
-const MAX_MSGS = 30
+import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
 
 export function Chat({
   messages,

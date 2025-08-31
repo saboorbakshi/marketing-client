@@ -1,17 +1,7 @@
 import { Series, useCurrentFrame } from "remotion"
 import { Message } from "./Message"
-import { MessageRole } from "@/hooks/useMessages"
 import { Audio } from "remotion"
-
-export type ScheduledMessage = {
-  role: MessageRole
-  text: string
-  audioUrl: string
-  durationInFrames: number
-  startFrame: number
-  isOnlyEmojis: boolean
-  hasTail: boolean
-}
+import { ScheduledMessage } from "@/types"
 
 type ScheduledMessageListProps = {
   scheduledMessages: ScheduledMessage[]

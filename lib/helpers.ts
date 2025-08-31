@@ -3,7 +3,7 @@ import { MessageRole } from "@/hooks/useMessages"
 import { FPS } from "../constants/videoConfig"
 import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
 import emojiRegex from "emoji-regex"
-import { CalloutPlacement } from "@/src/app/fake-texts/page"
+import { CalloutPlacement } from "@/types"
 
 export function toDurationInFrames(durationInMs: number, playbackRate: number = 1): number {
   return Math.ceil(((durationInMs / 1000) * FPS) / playbackRate)
@@ -132,7 +132,6 @@ export function computePlayerParameters(
   // Step 4: schedule messages using durations, returns start frames
   const scheduledGroups = splitMessageGroups.map((group, gi) => {
     const startFrames = accumulateOffsets(group.map((msg) => msg.durationInFrames))
-    // For post-callout group, zero out start frames up to and including the flatIndex message
     if (gi === postSplitGroupIndex && indexInGroup !== 0) {
       return group.map((msg, i) => ({
         ...msg,

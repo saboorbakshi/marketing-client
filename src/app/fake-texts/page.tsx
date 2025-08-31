@@ -19,27 +19,13 @@ import { Chat } from "./chat"
 import { avatars } from "@/constants/avatars"
 import { AudioResponse, useAudioSingle } from "@/hooks/useAudioSingle"
 import { useAudioBatch } from "@/hooks/useAudioBatch"
-import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
 import { useMessages } from "@/hooks/useMessages"
 import { splitTextByLength } from "../../../lib/helpers"
 import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
 import { sentiments } from "@/constants/sentiments"
 import PlaybackRateSelector from "@/components/PlaybackRateSelector"
-
-export type CalloutPlacement = {
-  groupIndex: number
-  indexInGroup: number
-}
-
-export type Callout = {
-  text: string
-  sentimentEmoji: string
-  audioUrl: string
-  durationInFrames: number
-}
-
-const CALLOUT_VOICE = "echo"
-const CALLOUT_PREFIX = "أَب الحُب يقول رد بـ:"
+import { CALLOUT_PREFIX, CALLOUT_VOICE } from "@/constants/calloutConfig"
+import { Callout, CalloutPlacement, ScheduledMessage } from "@/types"
 
 export default function Page() {
   // header
@@ -53,7 +39,7 @@ export default function Page() {
   // voices
   const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number>(0)
   const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number>(0)
-  // fetch (explicit types + null)
+  // fetch
   const [messages, setMessages] = useState<any[]>([])
   const [audios, setAudios] = useState<AudioResponse[]>([])
   const [calloutAudio, setCalloutAudio] = useState<AudioResponse | null>(null)
