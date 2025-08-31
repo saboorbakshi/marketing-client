@@ -1,19 +1,15 @@
 import { OffthreadVideo, AbsoluteFill, Series, Audio, staticFile, Sequence } from "remotion"
-import { ScheduledMessageList, type ScheduledMessage } from "./ScheduledMessageList"
+import { ScheduledMessageList } from "./ScheduledMessageList"
 import { useAudioData } from "@remotion/media-utils"
 import { Header } from "./Header"
 import { gameplays } from "@/constants/gameplays"
 import { names } from "@/constants/names"
-import { FPS } from "@/constants/videoConfig"
+import { CHAT_SCREEN_START_Y, CHAT_SCREEN_WIDTH, FPS } from "@/constants/videoConfig"
 import { AppScreen } from "./AppScreen"
 import { loadFont } from "@remotion/fonts"
-import { Callout } from "@/src/app/fake-texts/page"
-
-const CHAT_SCREEN_WIDTH = 810 // 0.75 * 1080
-const CHAT_SCREEN_START_Y = 284 // estimate
+import { Callout, ScheduledMessage } from "@/types"
 
 const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
-
 loadFont({
   family: SF_ARABIC_ROUNDED,
   url: staticFile("/fonts/SF-Arabic-Rounded.ttf"),
@@ -22,18 +18,20 @@ loadFont({
 
 export const Main: React.FC<{
   callout: Callout | null
-  splitIndex: number | null
-  scheduledGroups: ScheduledMessage[][]
-  sequenceDurationsInFrames: number[]
+  preCalloutGroups: ScheduledMessage[][]
+  postCalloutGroups: ScheduledMessage[][]
+  preCalloutDurations: number[]
+  postCalloutDurations: number[]
   selectedPlaybackRate: number
   selectedVideoIndex: number
   selectedAvatarSrc: string
   selectedNameIndex: number
 }> = ({
   callout,
-  splitIndex,
-  scheduledGroups,
-  sequenceDurationsInFrames,
+  preCalloutGroups,
+  postCalloutGroups,
+  preCalloutDurations,
+  postCalloutDurations,
   selectedPlaybackRate,
   selectedVideoIndex,
   selectedAvatarSrc,
@@ -55,7 +53,7 @@ export const Main: React.FC<{
         />
       </AbsoluteFill>
 
-      {/* Chat screen */}
+      {/* Main content */}
       <AbsoluteFill className="font-sans">
         <div className="flex items-center justify-center">
           <div
@@ -63,9 +61,7 @@ export const Main: React.FC<{
               marginTop: CHAT_SCREEN_START_Y,
               width: CHAT_SCREEN_WIDTH
             }}
-            className="bg-whatsapp"
           >
-            <Header name={names[selectedNameIndex].label} avatarSrc={selectedAvatarSrc} />
             <Sequence
               from={0}
               durationInFrames={notificationData.durationInSeconds * FPS}
@@ -73,61 +69,46 @@ export const Main: React.FC<{
             >
               <Audio src={notificationSrc} volume={0.4} />
             </Sequence>
-            {callout &&
-              splitIndex !== null &&
-              (() => {
-                const before = scheduledGroups.slice(0, splitIndex)
-                const after = scheduledGroups.slice(splitIndex)
-                return (
-                  <Series>
-                    {/* Chat before */}
-                    {before.map((scheduledGroup, i) => (
-                      <Series.Sequence
-                        key={`before-${i}`}
-                        durationInFrames={sequenceDurationsInFrames[i]}
-                        layout="none"
-                      >
-                        <ScheduledMessageList
-                          scheduledMessages={scheduledGroup}
-                          playbackRate={selectedPlaybackRate}
-                        />
-                      </Series.Sequence>
-                    ))}
 
-                    {/* App screen */}
-                    <Series.Sequence durationInFrames={callout.durationInFrames} layout="none">
-                      <AbsoluteFill style={{ fontFamily: SF_ARABIC_ROUNDED }}>
-                        <div className="flex items-center justify-center">
-                          <div
-                            style={{ marginTop: CHAT_SCREEN_START_Y, width: CHAT_SCREEN_WIDTH }}
-                            className="bg-white"
-                          >
-                            <AppScreen
-                              text={callout.text}
-                              sentimentEmoji={callout.sentimentEmoji}
-                            />
-                            <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
-                          </div>
-                        </div>
-                      </AbsoluteFill>
-                    </Series.Sequence>
+            <Series>
+              {/* Chat before */}
+              {preCalloutGroups.map((group, i) => (
+                <Series.Sequence
+                  key={`before-${i}`}
+                  durationInFrames={preCalloutDurations[i]}
+                  layout="none"
+                >
+                  <Header name={names[selectedNameIndex].label} avatarSrc={selectedAvatarSrc} />
+                  <ScheduledMessageList
+                    scheduledMessages={group}
+                    playbackRate={selectedPlaybackRate}
+                  />
+                </Series.Sequence>
+              ))}
 
-                    {/* Chat after */}
-                    {after.map((scheduledGroup, i) => (
-                      <Series.Sequence
-                        key={`after-${i}`}
-                        durationInFrames={sequenceDurationsInFrames[before.length + i]}
-                        layout="none"
-                      >
-                        <ScheduledMessageList
-                          scheduledMessages={scheduledGroup}
-                          playbackRate={selectedPlaybackRate}
-                        />
-                      </Series.Sequence>
-                    ))}
-                  </Series>
-                )
-              })()}
+              {/* App screen */}
+              {callout && (
+                <Series.Sequence durationInFrames={callout.durationInFrames} layout="none">
+                  <AppScreen text={callout.text} sentimentEmoji={callout.sentimentEmoji} />
+                  <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
+                </Series.Sequence>
+              )}
+
+              {/* Chat after */}
+              {postCalloutGroups.map((group, i) => (
+                <Series.Sequence
+                  key={`after-${i}`}
+                  durationInFrames={postCalloutDurations[i]}
+                  layout="none"
+                >
+                  <Header name={names[selectedNameIndex].label} avatarSrc={selectedAvatarSrc} />
+                  <ScheduledMessageList
+                    scheduledMessages={group}
+                    playbackRate={selectedPlaybackRate}
+                  />
+                </Series.Sequence>
+              ))}
+            </Series>
           </div>
         </div>
       </AbsoluteFill>

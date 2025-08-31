@@ -2,7 +2,7 @@ import "../../styles/globals.css"
 import { Composition } from "remotion"
 import { Main } from "./Composition/Main"
 import { useMemo } from "react"
-import { computePlayerParameters } from "../../lib/helpers"
+import { computePlayerParameters, splitByIndex } from "../../lib/helpers"
 import { FPS, VIDEO_WIDTH, VIDEO_HEIGHT, PLAYBACK_RATES } from "../../constants/videoConfig"
 import { avatars } from "../../constants/avatars"
 import { MessageRole } from "../../hooks/useMessages"
@@ -31,9 +31,17 @@ const callout = {
 }
 
 export const RemotionRoot: React.FC = () => {
-  const { scheduledGroups, sequenceDurationsInFrames, totalFrames, calloutPlacement } = useMemo(
+  const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } = useMemo(
     () => computePlayerParameters(messages, highlightIndex, callout.durationInFrames),
     []
+  )
+  const { before: preCalloutGroups, after: postCalloutGroups } = splitByIndex(
+    scheduledGroups,
+    calloutPlacement.groupIndex
+  )
+  const { before: preCalloutDurations, after: postCalloutDurations } = splitByIndex(
+    groupDurationsInFrames,
+    calloutPlacement.groupIndex
   )
 
   return (
@@ -42,9 +50,10 @@ export const RemotionRoot: React.FC = () => {
       component={Main}
       defaultProps={{
         callout,
-        splitIndex: calloutPlacement.groupIndex,
-        scheduledGroups,
-        sequenceDurationsInFrames,
+        preCalloutGroups,
+        postCalloutGroups,
+        preCalloutDurations,
+        postCalloutDurations,
         selectedPlaybackRate,
         selectedVideoIndex,
         selectedAvatarSrc,

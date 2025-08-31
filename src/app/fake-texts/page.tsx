@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import {
   computePlayerParameters,
   computeTailFlags,
   isOnlyEmojis,
   rescheduleGroupsByPlaybackRate,
-  toDurationInFrames
+  toDurationInFrames,
+  splitByIndex
 } from "../../../lib/helpers"
 import { maleVoices, femaleVoices } from "@/constants/voices"
 import { RemotionPlayer } from "@/components/RemotionPlayer"
@@ -19,27 +20,13 @@ import { Chat } from "./chat"
 import { avatars } from "@/constants/avatars"
 import { AudioResponse, useAudioSingle } from "@/hooks/useAudioSingle"
 import { useAudioBatch } from "@/hooks/useAudioBatch"
-import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
 import { useMessages } from "@/hooks/useMessages"
 import { splitTextByLength } from "../../../lib/helpers"
 import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
-import { cn } from "@/lib/utils"
 import { sentiments } from "@/constants/sentiments"
-
-export type CalloutPlacement = {
-  groupIndex: number
-  indexInGroup: number
-}
-
-export type Callout = {
-  text: string
-  sentimentEmoji: string
-  audioUrl: string
-  durationInFrames: number
-}
-
-const CALLOUT_VOICE = "echo"
-const CALLOUT_PREFIX = "أَب الحُب يقول رد بـ:"
+import PlaybackRateSelector from "@/components/PlaybackRateSelector"
+import { CALLOUT_PREFIX, CALLOUT_VOICE } from "@/constants/calloutConfig"
+import { Callout, CalloutPlacement, ScheduledGroup } from "@/types"
 
 export default function Page() {
   // header
@@ -53,7 +40,7 @@ export default function Page() {
   // voices
   const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number>(0)
   const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number>(0)
-  // fetch (explicit types + null)
+  // fetch
   const [messages, setMessages] = useState<any[]>([])
   const [audios, setAudios] = useState<AudioResponse[]>([])
   const [calloutAudio, setCalloutAudio] = useState<AudioResponse | null>(null)
@@ -62,8 +49,8 @@ export default function Page() {
   const [callout, setCallout] = useState<Callout | null>(null)
   const [calloutPlacement, setCalloutPlacement] = useState<CalloutPlacement | null>(null)
   const [selectedPlaybackRate, setSelectedPlaybackRate] = useState(PLAYBACK_RATES[0])
-  const [scheduledGroups, setScheduledGroups] = useState<ScheduledMessage[][]>([])
-  const [sequenceDurationsInFrames, setSequenceDurationsInFrames] = useState<number[]>([])
+  const [scheduledGroups, setScheduledGroups] = useState<ScheduledGroup[]>([])
+  const [groupDurationsInFrames, setGroupDurationsInFrames] = useState<number[]>([])
   const [totalFrames, setTotalFrames] = useState(120)
   const [sentimentEmoji, setSentimentEmoji] = useState<string>(
     sentiments[selectedSentimentIndex].emoji
@@ -168,10 +155,10 @@ export default function Page() {
       }
     })
 
-    const { scheduledGroups, sequenceDurationsInFrames, totalFrames, calloutPlacement } =
+    const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } =
       computePlayerParameters(msgs, highlightIndex, calloutDurationInFrames)
     setScheduledGroups(scheduledGroups)
-    setSequenceDurationsInFrames(sequenceDurationsInFrames)
+    setGroupDurationsInFrames(groupDurationsInFrames)
     setTotalFrames(totalFrames)
     setCalloutPlacement(calloutPlacement)
   }
@@ -184,7 +171,7 @@ export default function Page() {
     const calloutDurationInFrames = toDurationInFrames(calloutAudio.durationMs, playbackRate)
     setCallout({ ...callout, durationInFrames: calloutDurationInFrames })
 
-    const { rescheduledGroups, sequenceDurationsInFrames, totalFrames } =
+    const { rescheduledGroups, groupDurationsInFrames, totalFrames } =
       rescheduleGroupsByPlaybackRate(
         scheduledGroups,
         calloutPlacement,
@@ -193,9 +180,31 @@ export default function Page() {
         playbackRate
       )
     setScheduledGroups(rescheduledGroups)
-    setSequenceDurationsInFrames(sequenceDurationsInFrames)
+    setGroupDurationsInFrames(groupDurationsInFrames)
     setTotalFrames(totalFrames)
   }
+
+  const { preCalloutGroups, postCalloutGroups, preCalloutDurations, postCalloutDurations } =
+    useMemo(() => {
+      if (!calloutPlacement) {
+        return {
+          preCalloutGroups: [],
+          postCalloutGroups: [],
+          preCalloutDurations: [],
+          postCalloutDurations: []
+        }
+      }
+      const gi = calloutPlacement.groupIndex
+      const { before: preCalloutGroups, after: postCalloutGroups } = splitByIndex(
+        scheduledGroups,
+        gi
+      )
+      const { before: preCalloutDurations, after: postCalloutDurations } = splitByIndex(
+        groupDurationsInFrames,
+        gi
+      )
+      return { preCalloutGroups, postCalloutGroups, preCalloutDurations, postCalloutDurations }
+    }, [scheduledGroups, groupDurationsInFrames, calloutPlacement])
 
   return (
     <div className="w-full flex">
@@ -273,9 +282,10 @@ export default function Page() {
           <RemotionPlayer
             inputProps={{
               callout: callout,
-              splitIndex: calloutPlacement?.groupIndex ?? null,
-              scheduledGroups: scheduledGroups,
-              sequenceDurationsInFrames: sequenceDurationsInFrames,
+              preCalloutGroups: preCalloutGroups,
+              postCalloutGroups: postCalloutGroups,
+              preCalloutDurations: preCalloutDurations,
+              postCalloutDurations: postCalloutDurations,
               selectedPlaybackRate: selectedPlaybackRate,
               selectedVideoIndex: selectedVideoIndex,
               selectedAvatarSrc: selectedAvatarSrc,
@@ -283,22 +293,10 @@ export default function Page() {
             }}
             durationInFrames={totalFrames}
           />
-          <div className="flex w-full gap-4">
-            {PLAYBACK_RATES.map((playbackRate) => (
-              <div
-                key={playbackRate}
-                onClick={() => handlePlaybackRateSelect(playbackRate)}
-                className={cn(
-                  "flex-1 bg-transparent border h-12 flex justify-center items-center cursor-pointer",
-                  selectedPlaybackRate === playbackRate
-                    ? "border-black text-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                )}
-              >
-                {playbackRate}x
-              </div>
-            ))}
-          </div>
+          <PlaybackRateSelector
+            selectedPlaybackRate={selectedPlaybackRate}
+            onSelect={handlePlaybackRateSelect}
+          />
           <Button size="lg" className="w-full">
             Download
           </Button>
