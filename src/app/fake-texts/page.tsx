@@ -5,7 +5,7 @@ import {
   computePlayerParameters,
   computeTailFlags,
   isOnlyEmojis,
-  rescheduleByPlaybackRate,
+  rescheduleGroupsByPlaybackRate,
   toDurationInFrames
 } from "../../../lib/helpers"
 import { maleVoices, femaleVoices } from "@/constants/voices"
@@ -64,7 +64,7 @@ export default function Page() {
   const [selectedPlaybackRate, setSelectedPlaybackRate] = useState(PLAYBACK_RATES[0])
   const [scheduledGroups, setScheduledGroups] = useState<ScheduledMessage[][]>([])
   const [sequenceDurationsInFrames, setSequenceDurationsInFrames] = useState<number[]>([])
-  const [durationInFrames, setDurationInFrames] = useState(120)
+  const [totalFrames, setTotalFrames] = useState(120)
   const [sentimentEmoji, setSentimentEmoji] = useState<string>(
     sentiments[selectedSentimentIndex].emoji
   )
@@ -148,11 +148,12 @@ export default function Page() {
     const playbackRate = selectedPlaybackRate
 
     if (!highlightIndex) return
+    const calloutDurationInFrames = toDurationInFrames(calloutClip.durationMs, playbackRate)
     const callout = {
       text: messages[highlightIndex].arText,
       sentimentEmoji: sentimentEmoji,
       audioUrl: calloutClip.url,
-      durationInFrames: toDurationInFrames(calloutClip.durationMs, playbackRate)
+      durationInFrames: calloutDurationInFrames
     }
     setCallout(callout)
 
@@ -168,10 +169,10 @@ export default function Page() {
     })
 
     const { scheduledGroups, sequenceDurationsInFrames, totalFrames, calloutPlacement } =
-      computePlayerParameters(msgs, highlightIndex)
+      computePlayerParameters(msgs, highlightIndex, calloutDurationInFrames)
     setScheduledGroups(scheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
-    setDurationInFrames(totalFrames)
+    setTotalFrames(totalFrames)
     setCalloutPlacement(calloutPlacement)
   }
 
@@ -180,20 +181,20 @@ export default function Page() {
 
     if (!scheduledGroups.length || !callout || !calloutAudio || !calloutPlacement) return
 
+    const calloutDurationInFrames = toDurationInFrames(calloutAudio.durationMs, playbackRate)
+    setCallout({ ...callout, durationInFrames: calloutDurationInFrames })
+
     const { rescheduledGroups, sequenceDurationsInFrames, totalFrames } =
-      rescheduleByPlaybackRate(
+      rescheduleGroupsByPlaybackRate(
         scheduledGroups,
         calloutPlacement,
+        calloutDurationInFrames,
         audios.map((audio) => audio.durationMs),
         playbackRate
       )
     setScheduledGroups(rescheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
-    setDurationInFrames(totalFrames)
-    setCallout({
-      ...callout,
-      durationInFrames: toDurationInFrames(calloutAudio.durationMs, playbackRate)
-    })
+    setTotalFrames(totalFrames)
   }
 
   return (
@@ -280,7 +281,7 @@ export default function Page() {
               selectedAvatarSrc: selectedAvatarSrc,
               selectedNameIndex: selectedNameIndex
             }}
-            durationInFrames={durationInFrames}
+            durationInFrames={totalFrames}
           />
           <div className="flex w-full gap-4">
             {PLAYBACK_RATES.map((playbackRate) => (

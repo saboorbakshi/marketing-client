@@ -76,8 +76,8 @@ export const Main: React.FC<{
             {callout &&
               splitIndex !== null &&
               (() => {
-                const before = scheduledGroups.slice(0, splitIndex + 1)
-                const after = scheduledGroups.slice(splitIndex + 1)
+                const before = scheduledGroups.slice(0, splitIndex)
+                const after = scheduledGroups.slice(splitIndex)
                 return (
                   <Series>
                     {/* Chat before */}
@@ -106,7 +106,7 @@ export const Main: React.FC<{
                               text={callout.text}
                               sentimentEmoji={callout.sentimentEmoji}
                             />
-                            <Audio src={callout.audioUrl} />
+                            <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
                           </div>
                         </div>
                       </AbsoluteFill>

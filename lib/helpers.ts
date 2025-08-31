@@ -89,7 +89,8 @@ export function computePlayerParameters(
     isOnlyEmojis: boolean
     hasTail: boolean
   }[],
-  highlightIndex: number
+  highlightIndex: number,
+  calloutDurationInFrames: number
 ) {
   // Step 1: split message texts into lines
   const wrappedMessages = messages.map((msg) => {
@@ -115,26 +116,28 @@ export function computePlayerParameters(
 
   // Step 3: callout placement
   const flatIndex = highlightIndex
-  const groupIndex = groups.findIndex((group) => group.includes(flatIndex))
-  const indexInGroup = groups[groupIndex].indexOf(flatIndex)
-  const targetGroup = messageGroups[groupIndex]
+  const preSplitGroupIndex = groups.findIndex((group) => group.includes(flatIndex))
+  const indexInGroup = groups[preSplitGroupIndex].indexOf(flatIndex)
+  const targetGroup = messageGroups[preSplitGroupIndex]
   const preCalloutGroup = targetGroup.slice(0, indexInGroup)
   const postCalloutGroup = [...targetGroup]
   const splitMessageGroups = [
-    ...messageGroups.slice(0, groupIndex),
+    ...messageGroups.slice(0, preSplitGroupIndex),
     ...(preCalloutGroup.length ? [preCalloutGroup] : []),
     postCalloutGroup,
-    ...messageGroups.slice(groupIndex + 1)
+    ...messageGroups.slice(preSplitGroupIndex + 1)
   ]
+  const postSplitGroupIndex = indexInGroup === 0 ? preSplitGroupIndex : preSplitGroupIndex + 1
 
   // Step 4: schedule messages using durations, returns start frames
   const scheduledGroups = splitMessageGroups.map((group, gi) => {
     const startFrames = accumulateOffsets(group.map((msg) => msg.durationInFrames))
     // For post-callout group, zero out start frames up to and including the flatIndex message
-    if (gi === groupIndex + 1 && indexInGroup !== 0) {
+    if (gi === postSplitGroupIndex && indexInGroup !== 0) {
       return group.map((msg, i) => ({
         ...msg,
-        startFrame: i <= indexInGroup ? 0 : startFrames[i] - startFrames[indexInGroup]
+        durationInFrames: i < indexInGroup ? 0 : msg.durationInFrames,
+        startFrame: i < indexInGroup ? 0 : startFrames[i] - startFrames[indexInGroup]
       }))
     }
     return group.map((msg, i) => ({
@@ -144,38 +147,52 @@ export function computePlayerParameters(
   })
 
   // Step 5: durations per scene
-  const sequenceDurationsInFrames = splitMessageGroups.map((group) =>
+  const sequenceDurationsInFrames = scheduledGroups.map((group) =>
     group.reduce((sum, msg) => sum + msg.durationInFrames, 0)
   )
 
   // Step 6: total frames
-  const totalFrames = sequenceDurationsInFrames.reduce((a, b) => a + b, 0)
+  const totalFrames =
+    sequenceDurationsInFrames.reduce((a, b) => a + b, 0) + calloutDurationInFrames
 
   return {
     scheduledGroups,
     sequenceDurationsInFrames,
     totalFrames,
-    calloutPlacement: { groupIndex, indexInGroup }
+    calloutPlacement: { groupIndex: postSplitGroupIndex, indexInGroup }
   }
 }
 
-export function rescheduleByPlaybackRate(
+export function rescheduleGroupsByPlaybackRate(
   scheduledGroups: ScheduledMessage[][],
   calloutPlacement: CalloutPlacement,
+  calloutDurationInFrames: number,
   audioDurationsMs: number[],
   playbackRate: number
 ) {
+  console.log("scheduledGroups", scheduledGroups)
+  console.log("calloutPlacement", calloutPlacement)
+  console.log("calloutDurationInFrames", calloutDurationInFrames)
+  console.log("playbackRate", playbackRate)
+  console.log("audioDurationsMs", audioDurationsMs)
+
+  const groupIndex = calloutPlacement.groupIndex
+  const indexInGroup = calloutPlacement.indexInGroup
+
+  let audioIndex = 0
   const rescheduledGroups = scheduledGroups.map((group, gi) => {
-    const durations = group.map((_, i) => {
-      const durationMs = audioDurationsMs[gi * group.length + i]
+    const durations = group.map((msg) => {
+      if (msg.durationInFrames === 0) return 0
+      const durationMs = audioDurationsMs[audioIndex++]
       return toDurationInFrames(durationMs, playbackRate)
     })
     const startFrames = accumulateOffsets(durations)
-    const indexInGroup = calloutPlacement.indexInGroup
-    if (gi === calloutPlacement.groupIndex + 1 && indexInGroup !== 0) {
+
+    if (gi === groupIndex && indexInGroup !== 0) {
       return group.map((msg, i) => ({
         ...msg,
-        startFrame: i <= indexInGroup ? 0 : startFrames[i] - startFrames[indexInGroup]
+        durationInFrames: i < indexInGroup ? 0 : durations[i],
+        startFrame: i < indexInGroup ? 0 : startFrames[i] - startFrames[indexInGroup]
       }))
     }
     return group.map((msg, i) => ({
@@ -189,7 +206,12 @@ export function rescheduleByPlaybackRate(
     group.reduce((sum, msg) => sum + msg.durationInFrames, 0)
   )
 
-  const totalFrames = sequenceDurationsInFrames.reduce((a, b) => a + b, 0)
+  const totalFrames =
+    sequenceDurationsInFrames.reduce((a, b) => a + b, 0) + calloutDurationInFrames
+
+  console.log("totalFrames", totalFrames)
+  console.log("sequenceDurationsInFrames", sequenceDurationsInFrames)
+  console.log("rescheduledGroups", rescheduledGroups)
 
   return { rescheduledGroups, sequenceDurationsInFrames, totalFrames }
 }

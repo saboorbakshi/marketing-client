@@ -26,11 +26,11 @@ export function ScheduledMessageList({
 
   return (
     <div className="w-full p-6">
-      {scheduledMessages.map(({ role, text, startFrame, hasTail, isOnlyEmojis }) => {
+      {scheduledMessages.map(({ role, text, startFrame, hasTail, isOnlyEmojis }, i) => {
         const isVisible = frame >= startFrame
         return isVisible ? (
           <Message
-            key={startFrame}
+            key={i}
             role={role}
             text={text}
             isOnlyEmojis={isOnlyEmojis}
@@ -39,11 +39,13 @@ export function ScheduledMessageList({
         ) : null
       })}
       <Series>
-        {scheduledMessages.map(({ audioUrl, durationInFrames }) => (
-          <Series.Sequence key={audioUrl} durationInFrames={durationInFrames}>
-            <Audio src={audioUrl} playbackRate={playbackRate} />
-          </Series.Sequence>
-        ))}
+        {scheduledMessages.map(({ audioUrl, durationInFrames }) =>
+          durationInFrames === 0 ? null : (
+            <Series.Sequence key={audioUrl} durationInFrames={durationInFrames}>
+              <Audio src={audioUrl} playbackRate={playbackRate} />
+            </Series.Sequence>
+          )
+        )}
       </Series>
     </div>
   )
