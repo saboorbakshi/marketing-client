@@ -5,11 +5,24 @@ import { Header } from "./Header"
 import { gameplays } from "@/constants/gameplays"
 import { names } from "@/constants/names"
 import { FPS } from "@/constants/videoConfig"
+import { AppScreen } from "./AppScreen"
+import { loadFont } from "@remotion/fonts"
+import { Callout } from "@/src/app/fake-texts/page"
 
 const CHAT_SCREEN_WIDTH = 810 // 0.75 * 1080
-const CHAT_SCREEN_START_Y = 284 // random
+const CHAT_SCREEN_START_Y = 284 // estimate
+
+const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
+
+loadFont({
+  family: SF_ARABIC_ROUNDED,
+  url: staticFile("/fonts/SF-Arabic-Rounded.ttf"),
+  weight: "normal"
+})
 
 export const Main: React.FC<{
+  callout: Callout | null
+  splitIndex: number | null
   scheduledGroups: ScheduledMessage[][]
   sequenceDurationsInFrames: number[]
   selectedPlaybackRate: number
@@ -17,6 +30,8 @@ export const Main: React.FC<{
   selectedAvatarSrc: string
   selectedNameIndex: number
 }> = ({
+  callout,
+  splitIndex,
   scheduledGroups,
   sequenceDurationsInFrames,
   selectedPlaybackRate,
@@ -30,7 +45,7 @@ export const Main: React.FC<{
   if (!notificationData) return null
 
   return (
-    <AbsoluteFill dir="rtl" className="font-sans">
+    <AbsoluteFill dir="rtl">
       {/* Background video */}
       <AbsoluteFill>
         <OffthreadVideo
@@ -41,19 +56,16 @@ export const Main: React.FC<{
       </AbsoluteFill>
 
       {/* Chat screen */}
-      <AbsoluteFill>
+      <AbsoluteFill className="font-sans">
         <div className="flex items-center justify-center">
           <div
             style={{
               marginTop: CHAT_SCREEN_START_Y,
               width: CHAT_SCREEN_WIDTH
             }}
-            className="bg-whatsapp relative"
+            className="bg-whatsapp"
           >
-            <Header
-              recipientName={names[selectedNameIndex].label}
-              avatarSrc={selectedAvatarSrc}
-            />
+            <Header name={names[selectedNameIndex].label} avatarSrc={selectedAvatarSrc} />
             <Sequence
               from={0}
               durationInFrames={notificationData.durationInSeconds * FPS}
@@ -61,20 +73,61 @@ export const Main: React.FC<{
             >
               <Audio src={notificationSrc} volume={0.4} />
             </Sequence>
-            <Series>
-              {scheduledGroups.map((scheduledGroup, i) => (
-                <Series.Sequence
-                  key={i}
-                  durationInFrames={sequenceDurationsInFrames[i]}
-                  layout="none"
-                >
-                  <ScheduledMessageList
-                    scheduledMessages={scheduledGroup}
-                    playbackRate={selectedPlaybackRate}
-                  />
-                </Series.Sequence>
-              ))}
-            </Series>
+            {callout &&
+              splitIndex !== null &&
+              (() => {
+                const before = scheduledGroups.slice(0, splitIndex)
+                const after = scheduledGroups.slice(splitIndex)
+                return (
+                  <Series>
+                    {/* Chat before */}
+                    {before.map((scheduledGroup, i) => (
+                      <Series.Sequence
+                        key={`before-${i}`}
+                        durationInFrames={sequenceDurationsInFrames[i]}
+                        layout="none"
+                      >
+                        <ScheduledMessageList
+                          scheduledMessages={scheduledGroup}
+                          playbackRate={selectedPlaybackRate}
+                        />
+                      </Series.Sequence>
+                    ))}
+
+                    {/* App screen */}
+                    <Series.Sequence durationInFrames={callout.durationInFrames} layout="none">
+                      <AbsoluteFill style={{ fontFamily: SF_ARABIC_ROUNDED }}>
+                        <div className="flex items-center justify-center">
+                          <div
+                            style={{ marginTop: CHAT_SCREEN_START_Y, width: CHAT_SCREEN_WIDTH }}
+                            className="bg-white"
+                          >
+                            <AppScreen
+                              text={callout.text}
+                              sentimentEmoji={callout.sentimentEmoji}
+                            />
+                            <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
+                          </div>
+                        </div>
+                      </AbsoluteFill>
+                    </Series.Sequence>
+
+                    {/* Chat after */}
+                    {after.map((scheduledGroup, i) => (
+                      <Series.Sequence
+                        key={`after-${i}`}
+                        durationInFrames={sequenceDurationsInFrames[before.length + i]}
+                        layout="none"
+                      >
+                        <ScheduledMessageList
+                          scheduledMessages={scheduledGroup}
+                          playbackRate={selectedPlaybackRate}
+                        />
+                      </Series.Sequence>
+                    ))}
+                  </Series>
+                )
+              })()}
           </div>
         </div>
       </AbsoluteFill>

@@ -14,28 +14,29 @@ import { Message } from "@/src/remotion/Composition/Message"
 import { names } from "@/constants/names"
 import { sentiments } from "@/constants/sentiments"
 
+const MIN_MSGS = 8
+const MAX_MSGS = 30
+
 export function Chat({
+  messages,
   selectedAvatarSrc,
   setSelectedAvatarSrc,
   selectedNameIndex,
   setSelectedNameIndex,
-  messages,
-  setMessages,
-  selectedSentiment,
-  setSelectedSentiment,
+  selectedSentimentIndex,
+  setSelectedSentimentIndex,
   selectedNumMessages,
   setSelectedNumMessages,
   handleGenerateMessages,
   isMessagesLoading
 }: {
+  messages: any[]
   selectedAvatarSrc: string
   setSelectedAvatarSrc: (src: string) => void
-  selectedNameIndex: number | undefined
+  selectedNameIndex: number
   setSelectedNameIndex: (index: number) => void
-  messages: any
-  setMessages: (messages: any) => void
-  selectedSentiment: string | undefined
-  setSelectedSentiment: (sentiment: string) => void
+  selectedSentimentIndex: number
+  setSelectedSentimentIndex: (index: number) => void
   selectedNumMessages: number | undefined
   setSelectedNumMessages: (numMessages: number | undefined) => void
   handleGenerateMessages: () => void
@@ -46,17 +47,17 @@ export function Chat({
       <div className="w-full flex flex-col gap-20">
         <div className="flex flex-col gap-4">
           <Select
-            value={selectedSentiment}
-            onValueChange={(value) => setSelectedSentiment(value)}
+            value={selectedSentimentIndex.toString()}
+            onValueChange={(value) => setSelectedSentimentIndex(Number(value))}
           >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Sentiment" />
             </SelectTrigger>
             <SelectContent>
-              {sentiments.map((sentiment) => (
+              {sentiments.map((sentiment, index) => (
                 <SelectItem
-                  key={sentiment.value}
-                  value={sentiment.value}
+                  key={index}
+                  value={index.toString()}
                   className="flex items-center gap-2"
                 >
                   {sentiment.emoji} <span>{sentiment.label}</span>
@@ -65,7 +66,7 @@ export function Chat({
             </SelectContent>
           </Select>
           <Input
-            placeholder="Number of messages (8-30)"
+            placeholder={`Number of messages (${MIN_MSGS}-${MAX_MSGS})`}
             type="number"
             value={selectedNumMessages ?? ""}
             onChange={(e) =>
@@ -73,12 +74,12 @@ export function Chat({
                 e.target.value === ""
                   ? undefined
                   : isNaN(Number(e.target.value))
-                    ? 8
+                    ? MIN_MSGS
                     : Number(e.target.value)
               )
             }
-            min={8}
-            max={30}
+            min={MIN_MSGS}
+            max={MAX_MSGS}
           />
           <Button
             onClick={handleGenerateMessages}
@@ -107,7 +108,7 @@ export function Chat({
             ))}
           </div>
           <Select
-            value={selectedNameIndex?.toString() ?? ""}
+            value={selectedNameIndex.toString()}
             onValueChange={(value) => setSelectedNameIndex(Number(value))}
           >
             <SelectTrigger className="w-full">

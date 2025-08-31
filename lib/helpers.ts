@@ -3,6 +3,7 @@ import { MessageRole } from "@/hooks/useMessages"
 import { FPS } from "../constants/videoConfig"
 import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
 import emojiRegex from "emoji-regex"
+import { CalloutPlacement } from "@/src/app/fake-texts/page"
 
 export function toDurationInFrames(durationInMs: number, playbackRate: number = 1): number {
   return Math.ceil(((durationInMs / 1000) * FPS) / playbackRate)
@@ -87,7 +88,9 @@ export function computePlayerParameters(
     durationInFrames: number
     isOnlyEmojis: boolean
     hasTail: boolean
-  }[]
+  }[],
+  highlightIndex: number,
+  calloutDurationInFrames: number
 ) {
   // Step 1: split message texts into lines
   const wrappedMessages = messages.map((msg) => {
@@ -104,44 +107,94 @@ export function computePlayerParameters(
     wrappedMessages.map((msg) => msg.numLines),
     MAX_LINES_PER_SCENE
   )
-  const groupedMessages = groups.map((group) =>
+  const messageGroups = groups.map((group) =>
     group.map((i) => {
       const { numLines, ...msg } = wrappedMessages[i]
       return msg
     })
   )
 
-  // Step 3: schedule messages using durations, returns start frames
-  const scheduledGroups = groupedMessages.map((group) => {
+  // Step 3: callout placement
+  const flatIndex = highlightIndex
+  const preSplitGroupIndex = groups.findIndex((group) => group.includes(flatIndex))
+  const indexInGroup = groups[preSplitGroupIndex].indexOf(flatIndex)
+  const targetGroup = messageGroups[preSplitGroupIndex]
+  const preCalloutGroup = targetGroup.slice(0, indexInGroup)
+  const postCalloutGroup = [...targetGroup]
+  const splitMessageGroups = [
+    ...messageGroups.slice(0, preSplitGroupIndex),
+    ...(preCalloutGroup.length ? [preCalloutGroup] : []),
+    postCalloutGroup,
+    ...messageGroups.slice(preSplitGroupIndex + 1)
+  ]
+  const postSplitGroupIndex = indexInGroup === 0 ? preSplitGroupIndex : preSplitGroupIndex + 1
+
+  // Step 4: schedule messages using durations, returns start frames
+  const scheduledGroups = splitMessageGroups.map((group, gi) => {
     const startFrames = accumulateOffsets(group.map((msg) => msg.durationInFrames))
+    // For post-callout group, zero out start frames up to and including the flatIndex message
+    if (gi === postSplitGroupIndex && indexInGroup !== 0) {
+      return group.map((msg, i) => ({
+        ...msg,
+        durationInFrames: i < indexInGroup ? 0 : msg.durationInFrames,
+        startFrame: i < indexInGroup ? 0 : startFrames[i] - startFrames[indexInGroup]
+      }))
+    }
     return group.map((msg, i) => ({
       ...msg,
       startFrame: startFrames[i]
     }))
   })
 
-  // Step 4: durations per scene
-  const sequenceDurationsInFrames = groupedMessages.map((group) =>
+  // Step 5: durations per scene
+  const sequenceDurationsInFrames = scheduledGroups.map((group) =>
     group.reduce((sum, msg) => sum + msg.durationInFrames, 0)
   )
 
-  // Step 5: total frames
-  const totalFrames = sequenceDurationsInFrames.reduce((a, b) => a + b, 0)
+  // Step 6: total frames
+  const totalFrames =
+    sequenceDurationsInFrames.reduce((a, b) => a + b, 0) + calloutDurationInFrames
 
-  return { scheduledGroups, sequenceDurationsInFrames, totalFrames }
+  return {
+    scheduledGroups,
+    sequenceDurationsInFrames,
+    totalFrames,
+    calloutPlacement: { groupIndex: postSplitGroupIndex, indexInGroup }
+  }
 }
 
-export function rescheduleByPlaybackRate(
+export function rescheduleGroupsByPlaybackRate(
   scheduledGroups: ScheduledMessage[][],
+  calloutPlacement: CalloutPlacement,
+  calloutDurationInFrames: number,
   audioDurationsMs: number[],
   playbackRate: number
 ) {
-  const rescheduledGroups = scheduledGroups.map((group, groupIndex) => {
-    const durations = group.map((_, i) => {
-      const durationMs = audioDurationsMs[groupIndex * group.length + i]
+  console.log("scheduledGroups", scheduledGroups)
+  console.log("calloutPlacement", calloutPlacement)
+  console.log("calloutDurationInFrames", calloutDurationInFrames)
+  console.log("playbackRate", playbackRate)
+  console.log("audioDurationsMs", audioDurationsMs)
+
+  const groupIndex = calloutPlacement.groupIndex
+  const indexInGroup = calloutPlacement.indexInGroup
+
+  let audioIndex = 0
+  const rescheduledGroups = scheduledGroups.map((group, gi) => {
+    const durations = group.map((msg) => {
+      if (msg.durationInFrames === 0) return 0
+      const durationMs = audioDurationsMs[audioIndex++]
       return toDurationInFrames(durationMs, playbackRate)
     })
     const startFrames = accumulateOffsets(durations)
+
+    if (gi === groupIndex && indexInGroup !== 0) {
+      return group.map((msg, i) => ({
+        ...msg,
+        durationInFrames: i < indexInGroup ? 0 : durations[i],
+        startFrame: i < indexInGroup ? 0 : startFrames[i] - startFrames[indexInGroup]
+      }))
+    }
     return group.map((msg, i) => ({
       ...msg,
       durationInFrames: durations[i],
@@ -153,7 +206,12 @@ export function rescheduleByPlaybackRate(
     group.reduce((sum, msg) => sum + msg.durationInFrames, 0)
   )
 
-  const totalFrames = sequenceDurationsInFrames.reduce((a, b) => a + b, 0)
+  const totalFrames =
+    sequenceDurationsInFrames.reduce((a, b) => a + b, 0) + calloutDurationInFrames
+
+  console.log("totalFrames", totalFrames)
+  console.log("sequenceDurationsInFrames", sequenceDurationsInFrames)
+  console.log("rescheduledGroups", rescheduledGroups)
 
   return { rescheduledGroups, sequenceDurationsInFrames, totalFrames }
 }

@@ -5,7 +5,7 @@ import {
   computePlayerParameters,
   computeTailFlags,
   isOnlyEmojis,
-  rescheduleByPlaybackRate,
+  rescheduleGroupsByPlaybackRate,
   toDurationInFrames
 } from "../../../lib/helpers"
 import { maleVoices, femaleVoices } from "@/constants/voices"
@@ -17,20 +17,37 @@ import { gameplays } from "@/constants/gameplays"
 import { AudioOptions } from "@/components/AudioOptions"
 import { Chat } from "./chat"
 import { avatars } from "@/constants/avatars"
-import { useAudio } from "@/hooks/useAudio"
+import { AudioResponse, useAudioSingle } from "@/hooks/useAudioSingle"
+import { useAudioBatch } from "@/hooks/useAudioBatch"
 import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageList"
 import { useMessages } from "@/hooks/useMessages"
 import { splitTextByLength } from "../../../lib/helpers"
 import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
 import { cn } from "@/lib/utils"
+import { sentiments } from "@/constants/sentiments"
+
+export type CalloutPlacement = {
+  groupIndex: number
+  indexInGroup: number
+}
+
+export type Callout = {
+  text: string
+  sentimentEmoji: string
+  audioUrl: string
+  durationInFrames: number
+}
+
+const CALLOUT_VOICE = "echo"
+const CALLOUT_PREFIX = "أَب الحُب يقول رد بـ:"
 
 export default function Page() {
   // header
   const [selectedNameIndex, setSelectedNameIndex] = useState<number>(0)
   const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
   // chat
-  const [selectedSentiment, setSelectedSentiment] = useState<string | undefined>()
-  const [selectedNumMessages, setSelectedNumMessages] = useState<number | undefined>()
+  const [selectedSentimentIndex, setSelectedSentimentIndex] = useState<number>(0)
+  const [selectedNumMessages, setSelectedNumMessages] = useState<number | undefined>(undefined)
   // background
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
   // voices
@@ -38,98 +55,146 @@ export default function Page() {
   const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number>(0)
   // fetch (explicit types + null)
   const [messages, setMessages] = useState<any[]>([])
-  const [audios, setAudios] = useState<any[]>([])
+  const [audios, setAudios] = useState<AudioResponse[]>([])
+  const [calloutAudio, setCalloutAudio] = useState<AudioResponse | null>(null)
   // player
+  const [highlightIndex, setHighlightIndex] = useState<number | null>(null)
+  const [callout, setCallout] = useState<Callout | null>(null)
+  const [calloutPlacement, setCalloutPlacement] = useState<CalloutPlacement | null>(null)
   const [selectedPlaybackRate, setSelectedPlaybackRate] = useState(PLAYBACK_RATES[0])
   const [scheduledGroups, setScheduledGroups] = useState<ScheduledMessage[][]>([])
   const [sequenceDurationsInFrames, setSequenceDurationsInFrames] = useState<number[]>([])
-  const [durationInFrames, setDurationInFrames] = useState(120)
+  const [totalFrames, setTotalFrames] = useState(120)
+  const [sentimentEmoji, setSentimentEmoji] = useState<string>(
+    sentiments[selectedSentimentIndex].emoji
+  )
 
-  const { isFetching: isAudioFetching, refetch: audioRefetch } = useAudio({
+  const { isFetching: isAudioBatchFetching, refetch: audioBatchRefetch } = useAudioBatch({
     messages: messages.map((message: any) => ({ role: message.role, text: message.arText })),
     senderVoice: femaleVoices[selectedFemaleVoiceIndex].value,
     receiverVoice: maleVoices[selectedMaleVoiceIndex].value
   })
 
+  const { isFetching: isAudioSingleFetching, refetch: audioSingleRefetch } = useAudioSingle({
+    text: highlightIndex ? CALLOUT_PREFIX + messages[highlightIndex].arText : "",
+    voice: CALLOUT_VOICE
+  })
+
   const { isFetching: isMessagesFetching, refetch: messagesRefetch } = useMessages({
-    sentiment: selectedSentiment,
+    sentiment: sentiments[selectedSentimentIndex].value,
     numMessages: selectedNumMessages
   })
 
   const loadMessages = async () => {
     const { data, error } = await messagesRefetch()
     if (error) {
-      console.log("Failed to fetch messages")
-      return
-    }
-    if (data?.messages) {
-      const msgs: any[] = []
-      const tailFlags = computeTailFlags(data.messages.map((msg: any) => msg.role))
-      data.messages.forEach((msg: any, i: number) => {
-        const { text } = splitTextByLength(msg.en, MAX_CHARS_PER_LINE)
-        msgs.push({
-          role: msg.role,
-          enTextMultiline: text,
-          arText: msg.ar,
-          isOnlyEmojis: isOnlyEmojis(msg.ar),
-          hasTail: tailFlags[i]
-        })
-      })
-      setMessages(msgs)
-    }
-  }
-
-  const loadAudios = async () => {
-    const { data, error } = await audioRefetch()
-    if (error) {
-      console.log("Failed to fetch messages")
-      return
-    }
-    const clips = data ?? []
-    setAudios(clips)
-    return clips
-  }
-
-  const handlePreview = async () => {
-    const clips = await loadAudios()
-
-    if (!clips?.length) {
-      console.log("No audio clips present")
+      console.error("Failed to fetch messages", error)
       return
     }
 
-    const input = messages.map((msg: any, i: number) => {
+    if (!data) return
+    const { messages, highlightIndex } = data
+
+    const tailFlags = computeTailFlags(messages.map((m) => m.role))
+    const msgs = messages.map((message, i) => {
+      const { text } = splitTextByLength(message.en, MAX_CHARS_PER_LINE)
       return {
-        role: msg.role,
-        text: msg.arText,
-        audioUrl: clips[i].url,
-        durationInFrames: toDurationInFrames(clips[i].durationMs, selectedPlaybackRate),
-        isOnlyEmojis: msg.isOnlyEmojis,
-        hasTail: msg.hasTail
+        role: message.role,
+        enTextMultiline: text,
+        arText: message.ar,
+        isOnlyEmojis: isOnlyEmojis(message.ar),
+        hasTail: tailFlags[i]
       }
     })
 
-    const { scheduledGroups, sequenceDurationsInFrames, totalFrames } =
-      computePlayerParameters(input)
+    setMessages(msgs)
+    setHighlightIndex(highlightIndex)
+    setSentimentEmoji(sentiments[selectedSentimentIndex].emoji)
+  }
+
+  const loadAudios = async () => {
+    const [batchResponse, singleResponse] = await Promise.all([
+      audioBatchRefetch(),
+      audioSingleRefetch()
+    ])
+
+    const { data: batchData, error: batchError } = batchResponse
+    const { data: singleData, error: singleError } = singleResponse
+
+    if (batchError) {
+      console.error("Failed to fetch batch audio", batchError)
+      return { clips: [], calloutClip: null }
+    }
+    const clips = batchData ?? []
+    setAudios(clips)
+
+    if (singleError) {
+      console.error("Failed to fetch single audio", singleError)
+      return { clips, calloutClip: null }
+    }
+    const calloutClip = singleData ?? null
+    setCalloutAudio(calloutClip)
+
+    return { clips, calloutClip }
+  }
+
+  const handlePreview = async () => {
+    const { clips, calloutClip } = await loadAudios()
+    if (!clips?.length || !calloutClip) {
+      console.log("Audio clips or callout clip unavailable")
+      return
+    }
+
+    const playbackRate = selectedPlaybackRate
+
+    if (!highlightIndex) return
+    const calloutDurationInFrames = toDurationInFrames(calloutClip.durationMs, playbackRate)
+    const callout = {
+      text: messages[highlightIndex].arText,
+      sentimentEmoji: sentimentEmoji,
+      audioUrl: calloutClip.url,
+      durationInFrames: calloutDurationInFrames
+    }
+    setCallout(callout)
+
+    const msgs = messages.map((message: any, i: number) => {
+      return {
+        role: message.role,
+        text: message.arText,
+        audioUrl: clips[i].url,
+        durationInFrames: toDurationInFrames(clips[i].durationMs, playbackRate),
+        isOnlyEmojis: message.isOnlyEmojis,
+        hasTail: message.hasTail
+      }
+    })
+
+    const { scheduledGroups, sequenceDurationsInFrames, totalFrames, calloutPlacement } =
+      computePlayerParameters(msgs, highlightIndex, calloutDurationInFrames)
     setScheduledGroups(scheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
-    setDurationInFrames(totalFrames)
+    setTotalFrames(totalFrames)
+    setCalloutPlacement(calloutPlacement)
   }
 
   const handlePlaybackRateSelect = (playbackRate: number) => {
     setSelectedPlaybackRate(playbackRate)
 
-    if (!scheduledGroups.length) return
+    if (!scheduledGroups.length || !callout || !calloutAudio || !calloutPlacement) return
+
+    const calloutDurationInFrames = toDurationInFrames(calloutAudio.durationMs, playbackRate)
+    setCallout({ ...callout, durationInFrames: calloutDurationInFrames })
 
     const { rescheduledGroups, sequenceDurationsInFrames, totalFrames } =
-      rescheduleByPlaybackRate(
+      rescheduleGroupsByPlaybackRate(
         scheduledGroups,
+        calloutPlacement,
+        calloutDurationInFrames,
         audios.map((audio) => audio.durationMs),
         playbackRate
       )
     setScheduledGroups(rescheduledGroups)
     setSequenceDurationsInFrames(sequenceDurationsInFrames)
-    setDurationInFrames(totalFrames)
+    setTotalFrames(totalFrames)
   }
 
   return (
@@ -146,16 +211,15 @@ export default function Page() {
           <div className="flex-1 min-h-0">
             <TabsContent value="prompt" className="h-full overflow-auto">
               <Chat
+                messages={messages}
                 selectedAvatarSrc={selectedAvatarSrc}
                 setSelectedAvatarSrc={setSelectedAvatarSrc}
                 selectedNameIndex={selectedNameIndex}
                 setSelectedNameIndex={setSelectedNameIndex}
-                setMessages={setMessages}
-                selectedSentiment={selectedSentiment}
-                setSelectedSentiment={setSelectedSentiment}
+                selectedSentimentIndex={selectedSentimentIndex}
+                setSelectedSentimentIndex={setSelectedSentimentIndex}
                 selectedNumMessages={selectedNumMessages}
                 setSelectedNumMessages={setSelectedNumMessages}
-                messages={messages}
                 handleGenerateMessages={loadMessages}
                 isMessagesLoading={isMessagesFetching}
               />
@@ -196,9 +260,9 @@ export default function Page() {
             size="lg"
             className="flex-1"
             onClick={handlePreview}
-            disabled={isAudioFetching}
+            disabled={isAudioBatchFetching || isAudioSingleFetching}
           >
-            {isAudioFetching ? "Loading..." : "Generate video"}
+            {isAudioBatchFetching || isAudioSingleFetching ? "Loading..." : "Generate video"}
           </Button>
         </div>
       </div>
@@ -208,6 +272,8 @@ export default function Page() {
         <div className="w-[75%] flex flex-col gap-4">
           <RemotionPlayer
             inputProps={{
+              callout: callout,
+              splitIndex: calloutPlacement?.groupIndex ?? null,
               scheduledGroups: scheduledGroups,
               sequenceDurationsInFrames: sequenceDurationsInFrames,
               selectedPlaybackRate: selectedPlaybackRate,
@@ -215,7 +281,7 @@ export default function Page() {
               selectedAvatarSrc: selectedAvatarSrc,
               selectedNameIndex: selectedNameIndex
             }}
-            durationInFrames={durationInFrames}
+            durationInFrames={totalFrames}
           />
           <div className="flex w-full gap-4">
             {PLAYBACK_RATES.map((playbackRate) => (
