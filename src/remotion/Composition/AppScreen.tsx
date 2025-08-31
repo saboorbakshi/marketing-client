@@ -1,6 +1,14 @@
 import { Img, staticFile } from "remotion"
+import { loadFont } from "@remotion/fonts"
 
 const ICON_SIZE = 40
+const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
+
+loadFont({
+  family: SF_ARABIC_ROUNDED,
+  url: staticFile("/fonts/SF-Arabic-Rounded.ttf"),
+  weight: "normal"
+})
 
 const Icon: React.FC<{ src: string }> = ({ src }) => {
   return (
@@ -18,7 +26,10 @@ export const AppScreen = ({
   sentimentEmoji: string
 }) => {
   return (
-    <div className="w-full flex flex-col gap-8 p-12 bg-white">
+    <div
+      style={{ fontFamily: SF_ARABIC_ROUNDED }}
+      className="w-full flex flex-col gap-8 p-12 bg-white"
+    >
       <div className="flex items-center justify-between">
         <Icon src="/icons/app-arrow-right.svg" />
         <Icon src="/icons/app-add.svg" />

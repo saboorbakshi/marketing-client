@@ -6,15 +6,7 @@ import { gameplays } from "@/constants/gameplays"
 import { names } from "@/constants/names"
 import { CHAT_SCREEN_START_Y, CHAT_SCREEN_WIDTH, FPS } from "@/constants/videoConfig"
 import { AppScreen } from "./AppScreen"
-import { loadFont } from "@remotion/fonts"
 import { Callout, ScheduledMessage } from "@/types"
-
-const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
-loadFont({
-  family: SF_ARABIC_ROUNDED,
-  url: staticFile("/fonts/SF-Arabic-Rounded.ttf"),
-  weight: "normal"
-})
 
 export const Main: React.FC<{
   callout: Callout | null
