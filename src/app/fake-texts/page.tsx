@@ -23,8 +23,8 @@ import { ScheduledMessage } from "@/src/remotion/Composition/ScheduledMessageLis
 import { useMessages } from "@/hooks/useMessages"
 import { splitTextByLength } from "../../../lib/helpers"
 import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
-import { cn } from "@/lib/utils"
 import { sentiments } from "@/constants/sentiments"
+import PlaybackRateSelector from "@/components/PlaybackRateSelector"
 
 export type CalloutPlacement = {
   groupIndex: number
@@ -283,22 +283,10 @@ export default function Page() {
             }}
             durationInFrames={totalFrames}
           />
-          <div className="flex w-full gap-4">
-            {PLAYBACK_RATES.map((playbackRate) => (
-              <div
-                key={playbackRate}
-                onClick={() => handlePlaybackRateSelect(playbackRate)}
-                className={cn(
-                  "flex-1 bg-transparent border h-12 flex justify-center items-center cursor-pointer",
-                  selectedPlaybackRate === playbackRate
-                    ? "border-black text-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                )}
-              >
-                {playbackRate}x
-              </div>
-            ))}
-          </div>
+          <PlaybackRateSelector
+            selectedPlaybackRate={selectedPlaybackRate}
+            onSelect={handlePlaybackRateSelect}
+          />
           <Button size="lg" className="w-full">
             Download
           </Button>
