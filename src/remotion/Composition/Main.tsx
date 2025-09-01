@@ -6,15 +6,7 @@ import { gameplays } from "@/constants/gameplays"
 import { names } from "@/constants/names"
 import { CHAT_SCREEN_START_Y, CHAT_SCREEN_WIDTH, FPS } from "@/constants/videoConfig"
 import { AppScreen } from "./AppScreen"
-import { loadFont } from "@remotion/fonts"
 import { Callout, ScheduledMessage } from "@/types"
-
-const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
-loadFont({
-  family: SF_ARABIC_ROUNDED,
-  url: staticFile("/fonts/SF-Arabic-Rounded.ttf"),
-  weight: "normal"
-})
 
 export const Main: React.FC<{
   callout: Callout | null
@@ -89,7 +81,7 @@ export const Main: React.FC<{
               {/* App screen */}
               {callout && (
                 <Series.Sequence durationInFrames={callout.durationInFrames} layout="none">
-                  <AppScreen text={callout.text} sentimentEmoji={callout.sentimentEmoji} />
+                  <AppScreen text={callout.text} messages={callout.messages} sentimentEmoji={callout.sentimentEmoji} />
                   <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
                 </Series.Sequence>
               )}

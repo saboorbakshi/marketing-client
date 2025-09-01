@@ -1,6 +1,16 @@
 import { Img, staticFile } from "remotion"
+import { loadFont } from "@remotion/fonts"
+import { MessageRole } from "@/hooks/useMessages"
+import { Message } from "./Message"
 
 const ICON_SIZE = 40
+const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
+
+loadFont({
+  family: SF_ARABIC_ROUNDED,
+  url: staticFile("/fonts/SF-Arabic-Rounded.ttf"),
+  weight: "normal"
+})
 
 const Icon: React.FC<{ src: string }> = ({ src }) => {
   return (
@@ -12,18 +22,39 @@ const Icon: React.FC<{ src: string }> = ({ src }) => {
 
 export const AppScreen = ({
   text,
+  messages,
   sentimentEmoji
 }: {
   text: string
+  messages: {
+    role: MessageRole
+    text: string
+    isOnlyEmojis: boolean
+    hasTail: boolean
+  }[]
   sentimentEmoji: string
 }) => {
   return (
-    <div className="w-full flex flex-col gap-8 p-12 bg-white">
+    <div
+      style={{ fontFamily: SF_ARABIC_ROUNDED }}
+      className="w-full flex flex-col gap-8 p-12 bg-white"
+    >
       <div className="flex items-center justify-between">
         <Icon src="/icons/app-arrow-right.svg" />
         <Icon src="/icons/app-add.svg" />
       </div>
-      <div className="w-full aspect-square bg-whatsapp rounded-[48px] mb-6"></div>
+      <div className="w-full bg-whatsapp rounded-[48px] mb-6 p-6">
+        {messages.map((message, i) => (
+          <Message
+            key={i}
+            variant="md"
+            role={message.role}
+            text={message.text}
+            isOnlyEmojis={message.isOnlyEmojis}
+            hasTail={message.hasTail}
+          />
+        ))}
+      </div>
       <div className="flex justify-between gap-8">
         <div className="flex gap-8">
           <div className="border-2 border-[#EBEBEB] rounded-full text-4xl p-4 h-fit">

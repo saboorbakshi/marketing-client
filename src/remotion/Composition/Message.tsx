@@ -6,7 +6,7 @@ type MessageProps = {
   text: string
   isOnlyEmojis: boolean
   hasTail: boolean
-  variant?: "sm" | "lg"
+  variant?: "sm" | "md" | "lg"
   dir?: "ltr" | "rtl"
 }
 
@@ -21,31 +21,43 @@ export const Message: React.FC<MessageProps> = ({
   const isSend = role === MessageRole.Sender
   const isRtl = dir === "rtl"
 
-  const cfg =
-    variant === "sm"
-      ? {
-          containerMb: hasTail ? "mb-3" : "mb-1",
-          textSize: isOnlyEmojis ? "text-2xl" : "text-base",
-          padY: "py-1.5",
-          padX: "px-3",
-          svgW: 18,
-          svgH: 20,
-          svgRight: "-right-1.75",
-          svgLeft: "-left-1.75",
-          rounded: "rounded-2xl"
-        }
-      : {
-          containerMb: hasTail ? "mb-6" : "mb-2",
-          textSize: isOnlyEmojis ? "text-6xl" : "text-4xl",
-          padY: "py-4",
-          padX: "px-6",
-          svgW: 36,
-          svgH: 42,
-          svgRight: "-right-4",
-          svgLeft: "-left-4",
-          rounded: "rounded-4xl"
-        }
+  const variants = {
+    sm: {
+      textSize: isOnlyEmojis ? "text-2xl" : "text-base",
+      containerMb: hasTail ? "mb-3" : "mb-1",
+      padY: "py-1.5",
+      padX: "px-3",
+      svgW: 18,
+      svgH: 20,
+      svgRight: "-right-1.75",
+      svgLeft: "-left-1.75",
+      rounded: "rounded-2xl"
+    },
+    md: {
+      textSize: isOnlyEmojis ? "text-5xl" : "text-3xl",
+      containerMb: hasTail ? "mb-5" : "mb-1.75",
+      padY: "py-3",
+      padX: "px-5",
+      svgW: 32,
+      svgH: 36,
+      svgRight: "-right-3.5",
+      svgLeft: "-left-3.5",
+      rounded: "rounded-3xl"
+    },
+    lg: {
+      textSize: isOnlyEmojis ? "text-6xl" : "text-4xl",
+      containerMb: hasTail ? "mb-6" : "mb-2",
+      padY: "py-4",
+      padX: "px-6",
+      svgW: 36,
+      svgH: 42,
+      svgRight: "-right-4",
+      svgLeft: "-left-4",
+      rounded: "rounded-4xl"
+    }
+  }
 
+  const cfg = variants[variant]
   const bubbleBg = isSend ? "#383838" : "#015C4B"
 
   return (
