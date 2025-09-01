@@ -25,7 +25,7 @@ import { splitTextByLength } from "../../../lib/helpers"
 import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
 import { sentiments } from "@/constants/sentiments"
 import PlaybackRateSelector from "@/components/PlaybackRateSelector"
-import { CALLOUT_PREFIX, CALLOUT_VOICE } from "@/constants/calloutConfig"
+import { CALLOUT_MSG_COUNT, CALLOUT_PREFIX, CALLOUT_VOICE } from "@/constants/calloutConfig"
 import { Callout, CalloutPlacement, ScheduledGroup } from "@/types"
 
 export default function Page() {
@@ -137,7 +137,15 @@ export default function Page() {
     if (!highlightIndex) return
     const calloutDurationInFrames = toDurationInFrames(calloutClip.durationMs, playbackRate)
     const callout = {
-      text: messages[highlightIndex].arText,
+      text: splitTextByLength(messages[highlightIndex].arText, MAX_CHARS_PER_LINE).text,
+      messages: messages
+        .slice(Math.max(0, highlightIndex - CALLOUT_MSG_COUNT), highlightIndex)
+        .map((message: any) => ({
+          role: message.role,
+          text: splitTextByLength(message.arText, MAX_CHARS_PER_LINE).text,
+          isOnlyEmojis: message.isOnlyEmojis,
+          hasTail: message.hasTail
+        })),
       sentimentEmoji: sentimentEmoji,
       audioUrl: calloutClip.url,
       durationInFrames: calloutDurationInFrames

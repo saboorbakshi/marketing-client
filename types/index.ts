@@ -7,6 +7,12 @@ export type CalloutPlacement = {
 
 export type Callout = {
   text: string
+  messages: {
+    role: MessageRole
+    text: string
+    isOnlyEmojis: boolean
+    hasTail: boolean
+  }[]
   sentimentEmoji: string
   audioUrl: string
   durationInFrames: number

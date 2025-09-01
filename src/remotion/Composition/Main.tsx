@@ -81,7 +81,7 @@ export const Main: React.FC<{
               {/* App screen */}
               {callout && (
                 <Series.Sequence durationInFrames={callout.durationInFrames} layout="none">
-                  <AppScreen text={callout.text} sentimentEmoji={callout.sentimentEmoji} />
+                  <AppScreen text={callout.text} messages={callout.messages} sentimentEmoji={callout.sentimentEmoji} />
                   <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
                 </Series.Sequence>
               )}

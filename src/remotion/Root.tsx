@@ -7,6 +7,7 @@ import { FPS, VIDEO_WIDTH, VIDEO_HEIGHT, PLAYBACK_RATES } from "../../constants/
 import { avatars } from "../../constants/avatars"
 import { MessageRole } from "../../hooks/useMessages"
 import { sentiments } from "@/constants/sentiments"
+import { CALLOUT_MSG_COUNT } from "@/constants/calloutConfig"
 
 const highlightIndex = 16
 const selectedVideoIndex = 0
@@ -19,11 +20,19 @@ const messages = Array.from({ length: 30 }, (_, i) => ({
   audioUrl:
     "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/93889336478e41c3b0a459c281cf70b8/0.mp3",
   durationInFrames: 60,
-  hasTail: true,
-  isOnlyEmojis: false
+  isOnlyEmojis: false,
+  hasTail: true
 }))
 const callout = {
   text: "مرحبًا بكم في العالم",
+  messages: messages
+    .slice(Math.max(0, highlightIndex - CALLOUT_MSG_COUNT), highlightIndex)
+    .map((message: any) => ({
+      role: message.role,
+      text: message.text,
+      isOnlyEmojis: message.isOnlyEmojis,
+      hasTail: message.hasTail
+    })),
   sentimentEmoji: sentiments[0].emoji,
   audioUrl:
     "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/93889336478e41c3b0a459c281cf70b8/0.mp3",
