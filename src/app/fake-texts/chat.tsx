@@ -30,6 +30,7 @@ export function Chat({
   handleGenerateMessages,
   isMessagesLoading
 }: {
+  // eslint-disable-next-line
   messages: any[]
   selectedAvatarSrc: string
   setSelectedAvatarSrc: (src: string) => void
@@ -66,7 +67,9 @@ export function Chat({
               ))}
             </SelectContent>
           </Select>
-          <Label>Number of messages ({MIN_MSGS}-{MAX_MSGS})</Label>
+          <Label>
+            Number of messages ({MIN_MSGS}-{MAX_MSGS})
+          </Label>
           <Input
             placeholder={`Number of messages (${MIN_MSGS}-${MAX_MSGS})`}
             type="number"
@@ -89,7 +92,11 @@ export function Chat({
             disabled={isMessagesLoading}
             variant="secondary"
           >
-            {isMessagesLoading ? <LoaderCircle className="animate-spin"></LoaderCircle> : "Generate messages"}
+            {isMessagesLoading ? (
+              <LoaderCircle className="animate-spin"></LoaderCircle>
+            ) : (
+              "Generate messages"
+            )}
           </Button>
         </div>
 
@@ -130,6 +137,7 @@ export function Chat({
 
       <div className="h-full flex items-center justify-center">
         <div className="h-full aspect-[1080/1920] overflow-y-auto bg-whatsapp px-3 font-sans">
+          {/* eslint-disable-next-line */}
           {messages.map((message: any, index: number) => (
             <Message
               dir="ltr"

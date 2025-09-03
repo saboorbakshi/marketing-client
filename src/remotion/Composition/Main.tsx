@@ -54,11 +54,7 @@ export const Main: React.FC<{
               width: CHAT_SCREEN_WIDTH
             }}
           >
-            <Sequence
-              from={0}
-              durationInFrames={notificationData.durationInSeconds * FPS}
-              layout="none"
-            >
+            <Sequence durationInFrames={notificationData.durationInSeconds * FPS} layout="none">
               <Audio src={notificationSrc} volume={0.4} />
             </Sequence>
 
@@ -81,7 +77,11 @@ export const Main: React.FC<{
               {/* App screen */}
               {callout && (
                 <Series.Sequence durationInFrames={callout.durationInFrames} layout="none">
-                  <AppScreen text={callout.text} messages={callout.messages} sentimentEmoji={callout.sentimentEmoji} />
+                  <AppScreen
+                    text={callout.text}
+                    messages={callout.messages}
+                    sentimentEmoji={callout.sentimentEmoji}
+                  />
                   <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
                 </Series.Sequence>
               )}

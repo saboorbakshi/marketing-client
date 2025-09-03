@@ -29,6 +29,7 @@ const defaultCallout = {
   text: "مرحبًا بكم في العالم",
   messages: defaultMessages
     .slice(Math.max(0, defaultHighlightIndex - CALLOUT_MSG_COUNT), defaultHighlightIndex)
+    // eslint-disable-next-line
     .map((message: any) => ({
       role: message.role,
       text: message.text,
@@ -41,8 +42,10 @@ const defaultCallout = {
   durationInFrames: 60
 }
 
-const calculateMetadata: CalculateMetadataFunction<any> = async ({ props }) => { // input props
-  const messages = props?.messages ?? defaultMessages 
+// eslint-disable-next-line
+const calculateMetadata: CalculateMetadataFunction<any> = async ({ props }) => {
+  // input props
+  const messages = props?.messages ?? defaultMessages
   const highlightIndex = props?.highlightIndex ?? defaultHighlightIndex
   const playbackRate = props?.playbackRate ?? defaultPlaybackRate
   const videoIndex = props?.videoIndex ?? defaultVideoIndex
@@ -54,12 +57,12 @@ const calculateMetadata: CalculateMetadataFunction<any> = async ({ props }) => {
   const calloutDurationInFrames = toDurationInFrames(calloutDurationMs, playbackRate)
   const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } =
     computePlayerParameters(messages, highlightIndex, calloutDurationInFrames)
-  
+
   const { before: preCalloutGroups, after: postCalloutGroups } = splitByIndex(
     scheduledGroups,
     calloutPlacement.groupIndex
   )
-  
+
   const { before: preCalloutDurations, after: postCalloutDurations } = splitByIndex(
     groupDurationsInFrames,
     calloutPlacement.groupIndex
@@ -79,14 +82,19 @@ const calculateMetadata: CalculateMetadataFunction<any> = async ({ props }) => {
       selectedPlaybackRate: playbackRate,
       selectedVideoIndex: videoIndex,
       selectedAvatarSrc: avatarSrc,
-      selectedNameIndex: nameIndex,
-    },
+      selectedNameIndex: nameIndex
+    }
   }
 }
 
 export const RemotionRoot: React.FC = () => {
   const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } = useMemo(
-    () => computePlayerParameters(defaultMessages, defaultHighlightIndex, defaultCallout.durationInFrames),
+    () =>
+      computePlayerParameters(
+        defaultMessages,
+        defaultHighlightIndex,
+        defaultCallout.durationInFrames
+      ),
     []
   )
 
@@ -94,7 +102,7 @@ export const RemotionRoot: React.FC = () => {
     scheduledGroups,
     calloutPlacement.groupIndex
   )
-  
+
   const { before: preCalloutDurations, after: postCalloutDurations } = splitByIndex(
     groupDurationsInFrames,
     calloutPlacement.groupIndex
