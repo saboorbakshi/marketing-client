@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import {
   computePlayerParameters,
   computeTailFlags,
@@ -27,6 +27,20 @@ import { sentiments } from "@/constants/sentiments"
 import PlaybackRateSelector from "@/components/PlaybackRateSelector"
 import { CALLOUT_MSG_COUNT, CALLOUT_PREFIX, CALLOUT_VOICE } from "@/constants/calloutConfig"
 import { Callout, CalloutPlacement, ScheduledGroup } from "@/types"
+import { useRenderVideo } from "@/hooks/useRenderVideo"
+import { Progress } from "@/components/ui/progress"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+  DialogFooter
+} from "@/components/ui/dialog"
+import { LoaderCircle } from "lucide-react"
+import Link from "next/link"
 
 export default function Page() {
   // header
@@ -55,6 +69,29 @@ export default function Page() {
   const [sentimentEmoji, setSentimentEmoji] = useState<string>(
     sentiments[selectedSentimentIndex].emoji
   )
+  // render on AWS
+  const [seconds, setSeconds] = useState(0)
+  const { start, starting, progress, isPolling, error } = useRenderVideo()
+  const isDone = progress?.type === "done"
+  const isRendering = !isDone && (starting || isPolling || progress?.type === "progress")
+  const fileName = `bg-${gameplays[selectedVideoIndex].value}` +
+  `-male-voice-${maleVoices[selectedMaleVoiceIndex].value}` +
+  `-female-voice-${femaleVoices[selectedFemaleVoiceIndex].value}` +
+  `-sentiment-${sentiments[selectedSentimentIndex].value}` +
+  `-num-messages-${selectedNumMessages}.mp4`
+  const percentage =
+  progress?.type === "done"
+    ? 100
+    : progress?.type === "progress"
+    ? Math.floor(progress.progress * 100)
+    : 0
+  
+  useEffect(() => {
+    if (!isRendering) return
+    setSeconds(0)
+    const interval = setInterval(() => setSeconds(s => s + 1), 1000)
+    return () => clearInterval(interval)
+  }, [isRendering])
 
   const { isFetching: isAudioBatchFetching, refetch: audioBatchRefetch } = useAudioBatch({
     messages: messages.map((message: any) => ({ role: message.role, text: message.arText })),
@@ -71,6 +108,46 @@ export default function Page() {
     sentiment: sentiments[selectedSentimentIndex].value,
     numMessages: selectedNumMessages
   })
+
+  async function handleRender() {
+    try {
+      const clips = audios
+      const payloadMessages = messages.map((msg: any, i: number) => ({
+        role: msg.role,
+        text: msg.arText,
+        audioUrl: clips[i].url,
+        durationInFrames: toDurationInFrames(clips[i].durationMs, selectedPlaybackRate),
+        isOnlyEmojis: msg.isOnlyEmojis,
+        hasTail: msg.hasTail,
+      }))
+
+      if (highlightIndex == null || calloutAudio == null) { // adding this here lines 105 and 107 type safety
+        console.log('Highlight index is not present or callout audio is not present')
+        return
+      }
+  
+      await start({
+        callout,
+        calloutDurationMs: calloutAudio.durationMs,
+        messages: payloadMessages,
+        highlightIndex,
+        playbackRate: selectedPlaybackRate,
+        videoIndex: selectedVideoIndex,
+        avatarSrc: selectedAvatarSrc,
+        nameIndex: selectedNameIndex,
+        fileName: fileName,
+      })
+  
+    } catch (e) {
+      console.error("handleRender failed", e)
+    }
+  }
+
+  async function handleDownload() {
+    if (progress?.type === "done" && progress.url) {
+      window.open(progress.url, "_blank")
+    }
+  }
 
   const loadMessages = async () => {
     const { data, error } = await messagesRefetch()
@@ -134,7 +211,7 @@ export default function Page() {
 
     const playbackRate = selectedPlaybackRate
 
-    if (!highlightIndex) return
+    if (highlightIndex == null) return
     const calloutDurationInFrames = toDurationInFrames(calloutClip.durationMs, playbackRate)
     const callout = {
       text: splitTextByLength(messages[highlightIndex].arText, MAX_CHARS_PER_LINE).text,
@@ -217,99 +294,127 @@ export default function Page() {
   return (
     <div className="w-full flex">
       {/* Left column */}
-      <div className="flex flex-col h-dvh w-[65%] border-r border-sidebar-border">
-        <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
-          <TabsList className="h-navbar w-full shrink-0">
-            <TabsTrigger value="prompt">Chat</TabsTrigger>
-            <TabsTrigger value="background">Background</TabsTrigger>
-            <TabsTrigger value="audio">Audio</TabsTrigger>
-          </TabsList>
+      <Dialog>
+        <div className="flex flex-col h-dvh w-[65%] border-r border-sidebar-border">
+          <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
+            <TabsList className="h-navbar w-full shrink-0">
+              <TabsTrigger value="prompt">Chat</TabsTrigger>
+              <TabsTrigger value="background">Background</TabsTrigger>
+              <TabsTrigger value="audio">Audio</TabsTrigger>
+            </TabsList>
 
-          <div className="flex-1 min-h-0">
-            <TabsContent value="prompt" className="h-full overflow-auto">
+            <div className="flex-1 min-h-0">
+              <TabsContent value="prompt" className="h-full overflow-auto">
               <Chat
-                messages={messages}
-                selectedAvatarSrc={selectedAvatarSrc}
-                setSelectedAvatarSrc={setSelectedAvatarSrc}
-                selectedNameIndex={selectedNameIndex}
-                setSelectedNameIndex={setSelectedNameIndex}
-                selectedSentimentIndex={selectedSentimentIndex}
-                setSelectedSentimentIndex={setSelectedSentimentIndex}
-                selectedNumMessages={selectedNumMessages}
-                setSelectedNumMessages={setSelectedNumMessages}
-                handleGenerateMessages={loadMessages}
-                isMessagesLoading={isMessagesFetching}
-              />
-            </TabsContent>
-
-            <TabsContent value="background" className="h-full overflow-auto">
-              <Background
-                gameplays={gameplays}
-                selectedVideoIndex={selectedVideoIndex}
-                handleVideoSelect={setSelectedVideoIndex}
-              ></Background>
-            </TabsContent>
-
-            <TabsContent value="audio" className="h-full overflow-auto">
-              <div className="flex flex-col gap-12 p-8">
-                <AudioOptions
-                  title="Male voice"
-                  voices={maleVoices}
-                  selectedVoiceIndex={selectedMaleVoiceIndex}
-                  onSelectVoiceIndex={setSelectedMaleVoiceIndex}
+                  messages={messages}
+                  selectedAvatarSrc={selectedAvatarSrc}
+                  setSelectedAvatarSrc={setSelectedAvatarSrc}
+                  selectedNameIndex={selectedNameIndex}
+                  setSelectedNameIndex={setSelectedNameIndex}
+                  selectedSentimentIndex={selectedSentimentIndex}
+                  setSelectedSentimentIndex={setSelectedSentimentIndex}
+                  selectedNumMessages={selectedNumMessages}
+                  setSelectedNumMessages={setSelectedNumMessages}
+                  handleGenerateMessages={loadMessages}
+                  isMessagesLoading={isMessagesFetching}
                 />
-                <AudioOptions
-                  title="Female voice"
-                  voices={femaleVoices}
-                  selectedVoiceIndex={selectedFemaleVoiceIndex}
-                  onSelectVoiceIndex={setSelectedFemaleVoiceIndex}
-                />
-              </div>
-            </TabsContent>
+              </TabsContent>
+
+              <TabsContent value="background" className="h-full overflow-auto">
+                <Background
+                  gameplays={gameplays}
+                  selectedVideoIndex={selectedVideoIndex}
+                  handleVideoSelect={setSelectedVideoIndex}
+                ></Background>
+              </TabsContent>
+
+              <TabsContent value="audio" className="h-full overflow-auto">
+                <div className="flex flex-col gap-12 p-8">
+                  <AudioOptions
+                    title="Male voice"
+                    voices={maleVoices}
+                    selectedVoiceIndex={selectedMaleVoiceIndex}
+                    onSelectVoiceIndex={setSelectedMaleVoiceIndex}
+                  />
+                  <AudioOptions
+                    title="Female voice"
+                    voices={femaleVoices}
+                    selectedVoiceIndex={selectedFemaleVoiceIndex}
+                    onSelectVoiceIndex={setSelectedFemaleVoiceIndex}
+                  />
+                </div>
+              </TabsContent>
+            </div>
+          </Tabs>
+
+          <div className="flex gap-4 px-8 py-4 border-t border-sidebar-border bg-background">
+            <Button variant="secondary" size="lg" className="flex-1">
+              Randomize
+            </Button>
+            <Button
+              size="lg"
+              className="flex-1"
+              onClick={handlePreview}
+              disabled={isAudioBatchFetching || isAudioSingleFetching || messages.length == 0}
+            >
+              {isAudioBatchFetching || isAudioSingleFetching ? <LoaderCircle className="animate-spin"></LoaderCircle> : "Preview"}
+            </Button>
           </div>
-        </Tabs>
-
-        <div className="flex gap-4 px-8 py-4 border-t border-sidebar-border bg-background">
-          <Button variant="secondary" size="lg" className="flex-1">
-            Randomize
-          </Button>
-          <Button
-            size="lg"
-            className="flex-1"
-            onClick={handlePreview}
-            disabled={isAudioBatchFetching || isAudioSingleFetching}
-          >
-            {isAudioBatchFetching || isAudioSingleFetching ? "Loading..." : "Generate video"}
-          </Button>
         </div>
-      </div>
 
-      {/* Right column */}
-      <div className="flex flex-col w-[35%] items-center justify-center">
-        <div className="w-[75%] flex flex-col gap-4">
-          <RemotionPlayer
-            inputProps={{
-              callout: callout,
-              preCalloutGroups: preCalloutGroups,
-              postCalloutGroups: postCalloutGroups,
-              preCalloutDurations: preCalloutDurations,
-              postCalloutDurations: postCalloutDurations,
-              selectedPlaybackRate: selectedPlaybackRate,
-              selectedVideoIndex: selectedVideoIndex,
-              selectedAvatarSrc: selectedAvatarSrc,
-              selectedNameIndex: selectedNameIndex
-            }}
-            durationInFrames={totalFrames}
-          />
-          <PlaybackRateSelector
-            selectedPlaybackRate={selectedPlaybackRate}
-            onSelect={handlePlaybackRateSelect}
-          />
-          <Button size="lg" className="w-full">
-            Download
-          </Button>
+        {/* Right column */}
+        <div className="flex flex-col w-[35%] items-center justify-center">
+          <div className="w-[75%] flex flex-col gap-4">
+            <RemotionPlayer
+              inputProps={{
+                callout: callout,
+                preCalloutGroups: preCalloutGroups,
+                postCalloutGroups: postCalloutGroups,
+                preCalloutDurations: preCalloutDurations,
+                postCalloutDurations: postCalloutDurations,
+                selectedPlaybackRate: selectedPlaybackRate,
+                selectedVideoIndex: selectedVideoIndex,
+                selectedAvatarSrc: selectedAvatarSrc,
+                selectedNameIndex: selectedNameIndex,
+              }}
+              durationInFrames={totalFrames}
+            />
+            <PlaybackRateSelector
+              selectedPlaybackRate={selectedPlaybackRate}
+              onSelect={handlePlaybackRateSelect}
+            />
+            <DialogTrigger asChild>
+              <Button
+                  size="lg"
+                  className="w-full"
+                  onClick={handleRender}
+                  disabled={messages.length == 0 || audios.length == 0}
+                >
+                  Render
+                </Button>
+            </DialogTrigger>
+          </div>
         </div>
-      </div>
+
+        <DialogContent className="sm:max-w-[580px]" showCloseButton={false}>
+          <DialogTitle className="font-normal text-lg">Rendering Video</DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">Rendering your video on AWS Lambda. Once complete, make sure to download or click the link before closing the tab.</DialogDescription>
+          <DialogHeader>
+            <div className="flex justify-between">
+              <div className="text-sm text-muted-foreground">{seconds}s</div>
+              <div className="text-sm text-muted-foreground">{percentage}%</div>
+            </div>
+            <Progress className="rounded-none" value={percentage} />
+            {progress?.type == "done" && <Link target="_blank" rel="noopener noreferrer" className="text-sm text-foreground" href={progress.url}>{progress.url}</Link>}
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant={"outline"} disabled={isRendering}>Close</Button>
+            </DialogClose>
+            <Button disabled={isRendering || !isDone} onClick={handleDownload}>Download</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
