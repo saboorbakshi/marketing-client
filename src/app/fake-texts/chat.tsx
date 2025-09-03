@@ -14,6 +14,7 @@ import { Message } from "@/src/remotion/Composition/Message"
 import { names } from "@/constants/names"
 import { sentiments } from "@/constants/sentiments"
 import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
+import { LoaderCircle } from "lucide-react"
 
 export function Chat({
   messages,
@@ -85,7 +86,7 @@ export function Chat({
             disabled={isMessagesLoading}
             variant="secondary"
           >
-            {isMessagesLoading ? "Loading..." : "Generate messages"}
+            {isMessagesLoading ? <LoaderCircle className="animate-spin"></LoaderCircle> : "Generate messages"}
           </Button>
         </div>
 

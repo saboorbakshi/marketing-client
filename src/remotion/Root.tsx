@@ -1,5 +1,5 @@
 import "../../styles/globals.css"
-import { Composition } from "remotion"
+import { Composition, type CalculateMetadataFunction } from "remotion"
 import { Main } from "./Composition/Main"
 import { useMemo } from "react"
 import { computePlayerParameters, splitByIndex } from "../../lib/helpers"
@@ -8,25 +8,27 @@ import { avatars } from "../../constants/avatars"
 import { MessageRole } from "../../hooks/useMessages"
 import { sentiments } from "@/constants/sentiments"
 import { CALLOUT_MSG_COUNT } from "@/constants/calloutConfig"
+import { toDurationInFrames } from "../../lib/helpers"
 
-const highlightIndex = 16
-const selectedVideoIndex = 0
-const selectedAvatarSrc = avatars[0].src
-const selectedNameIndex = 0
-const selectedPlaybackRate = PLAYBACK_RATES[0]
-const messages = Array.from({ length: 30 }, (_, i) => ({
+const defaultHighlightIndex = 16
+const defaultVideoIndex = 0
+const defaultAvatarSrc = avatars[0].src
+const defaultNameIndex = 0
+const defaultPlaybackRate = PLAYBACK_RATES[0]
+const defaultMessages = Array.from({ length: 30 }, (_, i) => ({
   role: i % 2 === 0 ? MessageRole.Sender : MessageRole.Receiver,
   text: i.toString(),
   audioUrl:
-    "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/93889336478e41c3b0a459c281cf70b8/0.mp3",
-  durationInFrames: 60,
-  isOnlyEmojis: false,
-  hasTail: true
+    "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/14c91b3c02f24e46ac021a16e070abd6/0.mp3",
+  durationInFrames: 128,
+  hasTail: true,
+  isOnlyEmojis: false
 }))
-const callout = {
+
+const defaultCallout = {
   text: "مرحبًا بكم في العالم",
-  messages: messages
-    .slice(Math.max(0, highlightIndex - CALLOUT_MSG_COUNT), highlightIndex)
+  messages: defaultMessages
+    .slice(Math.max(0, defaultHighlightIndex - CALLOUT_MSG_COUNT), defaultHighlightIndex)
     .map((message: any) => ({
       role: message.role,
       text: message.text,
@@ -35,19 +37,64 @@ const callout = {
     })),
   sentimentEmoji: sentiments[0].emoji,
   audioUrl:
-    "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/93889336478e41c3b0a459c281cf70b8/0.mp3",
+    "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/14c91b3c02f24e46ac021a16e070abd6/10.mp3",
   durationInFrames: 60
 }
 
-export const RemotionRoot: React.FC = () => {
-  const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } = useMemo(
-    () => computePlayerParameters(messages, highlightIndex, callout.durationInFrames),
-    []
-  )
+const calculateMetadata: CalculateMetadataFunction<any> = async ({ props }) => { // input props
+  const messages = props?.messages ?? defaultMessages 
+  const highlightIndex = props?.highlightIndex ?? defaultHighlightIndex
+  const playbackRate = props?.playbackRate ?? defaultPlaybackRate
+  const videoIndex = props?.videoIndex ?? defaultVideoIndex
+  const avatarSrc = props?.avatarSrc ?? defaultAvatarSrc
+  const nameIndex = props?.nameIndex ?? defaultNameIndex
+  const callout = props?.callout ?? defaultCallout
+  const calloutDurationMs = props?.calloutDurationMs ?? 30
+
+  const calloutDurationInFrames = toDurationInFrames(calloutDurationMs, playbackRate)
+  const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } =
+    computePlayerParameters(messages, highlightIndex, calloutDurationInFrames)
+  
   const { before: preCalloutGroups, after: postCalloutGroups } = splitByIndex(
     scheduledGroups,
     calloutPlacement.groupIndex
   )
+  
+  const { before: preCalloutDurations, after: postCalloutDurations } = splitByIndex(
+    groupDurationsInFrames,
+    calloutPlacement.groupIndex
+  )
+
+  return {
+    durationInFrames: Math.max(1, totalFrames),
+    fps: FPS,
+    width: VIDEO_WIDTH,
+    height: VIDEO_HEIGHT,
+    props: {
+      callout: callout,
+      preCalloutGroups: preCalloutGroups,
+      postCalloutGroups: postCalloutGroups,
+      preCalloutDurations: preCalloutDurations,
+      postCalloutDurations: postCalloutDurations,
+      selectedPlaybackRate: playbackRate,
+      selectedVideoIndex: videoIndex,
+      selectedAvatarSrc: avatarSrc,
+      selectedNameIndex: nameIndex,
+    },
+  }
+}
+
+export const RemotionRoot: React.FC = () => {
+  const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } = useMemo(
+    () => computePlayerParameters(defaultMessages, defaultHighlightIndex, defaultCallout.durationInFrames),
+    []
+  )
+
+  const { before: preCalloutGroups, after: postCalloutGroups } = splitByIndex(
+    scheduledGroups,
+    calloutPlacement.groupIndex
+  )
+  
   const { before: preCalloutDurations, after: postCalloutDurations } = splitByIndex(
     groupDurationsInFrames,
     calloutPlacement.groupIndex
@@ -57,21 +104,22 @@ export const RemotionRoot: React.FC = () => {
     <Composition
       id="Main"
       component={Main}
+      width={VIDEO_WIDTH}
+      height={VIDEO_HEIGHT}
+      fps={FPS}
+      durationInFrames={totalFrames}
       defaultProps={{
-        callout,
+        callout: defaultCallout,
         preCalloutGroups,
         postCalloutGroups,
         preCalloutDurations,
         postCalloutDurations,
-        selectedPlaybackRate,
-        selectedVideoIndex,
-        selectedAvatarSrc,
-        selectedNameIndex
+        selectedPlaybackRate: defaultPlaybackRate,
+        selectedVideoIndex: defaultVideoIndex,
+        selectedAvatarSrc: defaultAvatarSrc,
+        selectedNameIndex: defaultNameIndex
       }}
-      durationInFrames={totalFrames}
-      fps={FPS}
-      width={VIDEO_WIDTH}
-      height={VIDEO_HEIGHT}
+      calculateMetadata={calculateMetadata}
     />
   )
 }
