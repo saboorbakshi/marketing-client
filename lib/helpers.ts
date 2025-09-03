@@ -115,6 +115,7 @@ export function computePlayerParameters(
   )
   const messageGroups = groups.map((group) =>
     group.map((i) => {
+      // eslint-disable-next-line
       const { numLines, ...msg } = wrappedMessages[i]
       return msg
     })

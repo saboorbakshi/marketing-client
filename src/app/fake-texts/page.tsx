@@ -55,6 +55,7 @@ export default function Page() {
   const [selectedMaleVoiceIndex, setSelectedMaleVoiceIndex] = useState<number>(0)
   const [selectedFemaleVoiceIndex, setSelectedFemaleVoiceIndex] = useState<number>(0)
   // fetch
+  // eslint-disable-next-line
   const [messages, setMessages] = useState<any[]>([])
   const [audios, setAudios] = useState<AudioResponse[]>([])
   const [calloutAudio, setCalloutAudio] = useState<AudioResponse | null>(null)
@@ -71,29 +72,31 @@ export default function Page() {
   )
   // render on AWS
   const [seconds, setSeconds] = useState(0)
-  const { start, starting, progress, isPolling, error } = useRenderVideo()
+  const { start, starting, progress, isPolling } = useRenderVideo()
   const isDone = progress?.type === "done"
   const isRendering = !isDone && (starting || isPolling || progress?.type === "progress")
-  const fileName = `bg-${gameplays[selectedVideoIndex].value}` +
-  `-male-voice-${maleVoices[selectedMaleVoiceIndex].value}` +
-  `-female-voice-${femaleVoices[selectedFemaleVoiceIndex].value}` +
-  `-sentiment-${sentiments[selectedSentimentIndex].value}` +
-  `-num-messages-${selectedNumMessages}.mp4`
+  const fileName =
+    `bg-${gameplays[selectedVideoIndex].value}` +
+    `-male-voice-${maleVoices[selectedMaleVoiceIndex].value}` +
+    `-female-voice-${femaleVoices[selectedFemaleVoiceIndex].value}` +
+    `-sentiment-${sentiments[selectedSentimentIndex].value}` +
+    `-num-messages-${selectedNumMessages}.mp4`
   const percentage =
-  progress?.type === "done"
-    ? 100
-    : progress?.type === "progress"
-    ? Math.floor(progress.progress * 100)
-    : 0
-  
+    progress?.type === "done"
+      ? 100
+      : progress?.type === "progress"
+        ? Math.floor(progress.progress * 100)
+        : 0
+
   useEffect(() => {
     if (!isRendering) return
     setSeconds(0)
-    const interval = setInterval(() => setSeconds(s => s + 1), 1000)
+    const interval = setInterval(() => setSeconds((s) => s + 1), 1000)
     return () => clearInterval(interval)
   }, [isRendering])
 
   const { isFetching: isAudioBatchFetching, refetch: audioBatchRefetch } = useAudioBatch({
+    // eslint-disable-next-line
     messages: messages.map((message: any) => ({ role: message.role, text: message.arText })),
     senderVoice: femaleVoices[selectedFemaleVoiceIndex].value,
     receiverVoice: maleVoices[selectedMaleVoiceIndex].value
@@ -112,20 +115,22 @@ export default function Page() {
   async function handleRender() {
     try {
       const clips = audios
+      // eslint-disable-next-line
       const payloadMessages = messages.map((msg: any, i: number) => ({
         role: msg.role,
         text: msg.arText,
         audioUrl: clips[i].url,
         durationInFrames: toDurationInFrames(clips[i].durationMs, selectedPlaybackRate),
         isOnlyEmojis: msg.isOnlyEmojis,
-        hasTail: msg.hasTail,
+        hasTail: msg.hasTail
       }))
 
-      if (highlightIndex == null || calloutAudio == null) { // adding this here lines 105 and 107 type safety
-        console.log('Highlight index is not present or callout audio is not present')
+      if (highlightIndex == null || calloutAudio == null) {
+        // adding this here lines 105 and 107 type safety
+        console.log("Highlight index is not present or callout audio is not present")
         return
       }
-  
+
       await start({
         callout,
         calloutDurationMs: calloutAudio.durationMs,
@@ -135,9 +140,8 @@ export default function Page() {
         videoIndex: selectedVideoIndex,
         avatarSrc: selectedAvatarSrc,
         nameIndex: selectedNameIndex,
-        fileName: fileName,
+        fileName: fileName
       })
-  
     } catch (e) {
       console.error("handleRender failed", e)
     }
@@ -217,6 +221,7 @@ export default function Page() {
       text: splitTextByLength(messages[highlightIndex].arText, MAX_CHARS_PER_LINE).text,
       messages: messages
         .slice(Math.max(0, highlightIndex - CALLOUT_MSG_COUNT), highlightIndex)
+        // eslint-disable-next-line
         .map((message: any) => ({
           role: message.role,
           text: splitTextByLength(message.arText, MAX_CHARS_PER_LINE).text,
@@ -229,6 +234,7 @@ export default function Page() {
     }
     setCallout(callout)
 
+    // eslint-disable-next-line
     const msgs = messages.map((message: any, i: number) => {
       return {
         role: message.role,
@@ -305,7 +311,7 @@ export default function Page() {
 
             <div className="flex-1 min-h-0">
               <TabsContent value="prompt" className="h-full overflow-auto">
-              <Chat
+                <Chat
                   messages={messages}
                   selectedAvatarSrc={selectedAvatarSrc}
                   setSelectedAvatarSrc={setSelectedAvatarSrc}
@@ -357,7 +363,11 @@ export default function Page() {
               onClick={handlePreview}
               disabled={isAudioBatchFetching || isAudioSingleFetching || messages.length == 0}
             >
-              {isAudioBatchFetching || isAudioSingleFetching ? <LoaderCircle className="animate-spin"></LoaderCircle> : "Preview"}
+              {isAudioBatchFetching || isAudioSingleFetching ? (
+                <LoaderCircle className="animate-spin"></LoaderCircle>
+              ) : (
+                "Preview"
+              )}
             </Button>
           </div>
         </div>
@@ -375,7 +385,7 @@ export default function Page() {
                 selectedPlaybackRate: selectedPlaybackRate,
                 selectedVideoIndex: selectedVideoIndex,
                 selectedAvatarSrc: selectedAvatarSrc,
-                selectedNameIndex: selectedNameIndex,
+                selectedNameIndex: selectedNameIndex
               }}
               durationInFrames={totalFrames}
             />
@@ -385,33 +395,49 @@ export default function Page() {
             />
             <DialogTrigger asChild>
               <Button
-                  size="lg"
-                  className="w-full"
-                  onClick={handleRender}
-                  disabled={messages.length == 0 || audios.length == 0}
-                >
-                  Render
-                </Button>
+                size="lg"
+                className="w-full"
+                onClick={handleRender}
+                disabled={messages.length == 0 || audios.length == 0}
+              >
+                Render
+              </Button>
             </DialogTrigger>
           </div>
         </div>
 
         <DialogContent className="sm:max-w-[580px]" showCloseButton={false}>
           <DialogTitle className="font-normal text-lg">Rendering Video</DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground">Rendering your video on AWS Lambda. Once complete, make sure to download or click the link before closing the tab.</DialogDescription>
+          <DialogDescription className="text-sm text-muted-foreground">
+            Rendering your video on AWS Lambda. Once complete, make sure to download or click
+            the link before closing the tab.
+          </DialogDescription>
           <DialogHeader>
             <div className="flex justify-between">
               <div className="text-sm text-muted-foreground">{seconds}s</div>
               <div className="text-sm text-muted-foreground">{percentage}%</div>
             </div>
             <Progress className="rounded-none" value={percentage} />
-            {progress?.type == "done" && <Link target="_blank" rel="noopener noreferrer" className="text-sm text-foreground" href={progress.url}>{progress.url}</Link>}
+            {progress?.type == "done" && (
+              <Link
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-foreground"
+                href={progress.url}
+              >
+                {progress.url}
+              </Link>
+            )}
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant={"outline"} disabled={isRendering}>Close</Button>
+              <Button variant={"outline"} disabled={isRendering}>
+                Close
+              </Button>
             </DialogClose>
-            <Button disabled={isRendering || !isDone} onClick={handleDownload}>Download</Button>
+            <Button disabled={isRendering || !isDone} onClick={handleDownload}>
+              Download
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
