@@ -15,6 +15,7 @@ import { names } from "@/constants/names"
 import { sentiments } from "@/constants/sentiments"
 import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
 import { LoaderCircle } from "lucide-react"
+import { Label } from "@/components/ui/label"
 
 export function Chat({
   messages,
@@ -45,6 +46,7 @@ export function Chat({
     <div className="h-full grid grid-cols-2 p-8 gap-4">
       <div className="w-full flex flex-col gap-20">
         <div className="flex flex-col gap-4">
+          <Label>Sentiment</Label>
           <Select
             value={selectedSentimentIndex.toString()}
             onValueChange={(value) => setSelectedSentimentIndex(Number(value))}
@@ -64,10 +66,11 @@ export function Chat({
               ))}
             </SelectContent>
           </Select>
+          <Label>Number of messages ({MIN_MSGS}-{MAX_MSGS})</Label>
           <Input
             placeholder={`Number of messages (${MIN_MSGS}-${MAX_MSGS})`}
             type="number"
-            value={selectedNumMessages ?? ""}
+            value={selectedNumMessages ?? MIN_MSGS}
             onChange={(e) =>
               setSelectedNumMessages(
                 e.target.value === ""
@@ -91,21 +94,7 @@ export function Chat({
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-4 gap-4 mb-2">
-            {avatars.map((avatar, index) => (
-              <img
-                key={index}
-                src={avatar.src}
-                alt="Profile picture"
-                className={`w-full h-auto object-cover aspect-square rounded-full cursor-pointer ${
-                  selectedAvatarSrc === avatar.src
-                    ? "outline-2 outline-offset-[2.5px] outline-black"
-                    : ""
-                }`}
-                onClick={() => setSelectedAvatarSrc(avatar.src)}
-              />
-            ))}
-          </div>
+          <Label>Profile name and picture</Label>
           <Select
             value={selectedNameIndex.toString()}
             onValueChange={(value) => setSelectedNameIndex(Number(value))}
@@ -121,6 +110,21 @@ export function Chat({
               ))}
             </SelectContent>
           </Select>
+          <div className="grid grid-cols-4 gap-4 mb-2">
+            {avatars.map((avatar, index) => (
+              <img
+                key={index}
+                src={avatar.src}
+                alt="Profile picture"
+                className={`w-full h-auto object-cover aspect-square rounded-full cursor-pointer ${
+                  selectedAvatarSrc === avatar.src
+                    ? "outline-2 outline-offset-[2.5px] outline-black"
+                    : ""
+                }`}
+                onClick={() => setSelectedAvatarSrc(avatar.src)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
