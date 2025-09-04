@@ -401,8 +401,8 @@ export default function Page() {
           <DialogDescription className="text-sm text-muted-foreground">Rendering your video on AWS Lambda. Once complete, make sure to download or click the link before closing the tab.</DialogDescription>
           <DialogHeader>
             <div className="flex justify-between">
-              <div className="text-sm text-muted-foreground">{seconds}s</div>
               <div className="text-sm text-muted-foreground">{percentage}%</div>
+              <div className="text-sm text-muted-foreground">{seconds}s</div>
             </div>
             <Progress className="rounded-none" value={percentage} />
             {progress?.type == "done" && <Link target="_blank" rel="noopener noreferrer" className="text-sm text-foreground" href={progress.url}>{progress.url}</Link>}
