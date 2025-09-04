@@ -7,6 +7,15 @@ import { names } from "@/constants/names"
 import { CHAT_SCREEN_START_Y, CHAT_SCREEN_WIDTH, FPS } from "@/constants/videoConfig"
 import { AppScreen } from "./AppScreen"
 import { Callout, ScheduledMessage } from "@/types"
+import { loadFont } from "@remotion/fonts"
+
+const SF_ARABIC = "SF-Arabic"
+
+loadFont({
+  family: SF_ARABIC,
+  url: staticFile("/fonts/SF-Arabic.ttf"),
+  weight: "normal"
+})
 
 export const Main: React.FC<{
   callout: Callout | null
@@ -46,7 +55,7 @@ export const Main: React.FC<{
       </AbsoluteFill>
 
       {/* Main content */}
-      <AbsoluteFill className="font-sans">
+      <AbsoluteFill style={{ fontFamily: SF_ARABIC }}>
         <div className="flex items-center justify-center">
           <div
             style={{
