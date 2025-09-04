@@ -165,10 +165,9 @@ export default function Page() {
 
     const tailFlags = computeTailFlags(messages.map((m) => m.role))
     const msgs = messages.map((message, i) => {
-      const { text } = splitTextByLength(message.en, MAX_CHARS_PER_LINE)
       return {
         role: message.role,
-        enTextMultiline: text,
+        enTextMultiline: splitTextByLength(message.en, MAX_CHARS_PER_LINE).text,
         arText: message.ar,
         isOnlyEmojis: isOnlyEmojis(message.ar),
         hasTail: tailFlags[i]

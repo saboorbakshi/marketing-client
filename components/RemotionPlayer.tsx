@@ -76,6 +76,7 @@ export const RemotionPlayer: React.FC<RemotionPlayerProps> = ({
       style={{
         width: "100%"
       }}
+      acknowledgeRemotionLicense
     />
   )
 }

@@ -7,10 +7,7 @@ const Icon: React.FC<{ src: string }> = ({ src }) => {
   return <Img src={staticFile(src)} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
 }
 
-export const Header: React.FC<{ name: string; avatarSrc: string }> = ({
-  name,
-  avatarSrc
-}) => {
+export const Header: React.FC<{ name: string; avatarSrc: string }> = ({ name, avatarSrc }) => {
   return (
     <div className="w-full flex justify-between items-center p-6 bg-[#212121]">
       <div className="flex items-center gap-4">
@@ -20,7 +17,7 @@ export const Header: React.FC<{ name: string; avatarSrc: string }> = ({
           style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
           className="rounded-full"
         />
-        <div className="text-4xl text-white font-medium">{name}</div>
+        <div className="text-4xl text-white">{name}</div>
       </div>
 
       <div className="flex items-center gap-10">
