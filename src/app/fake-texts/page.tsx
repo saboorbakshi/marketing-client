@@ -413,8 +413,8 @@ export default function Page() {
           </DialogDescription>
           <DialogHeader>
             <div className="flex justify-between">
-              <div className="text-sm text-muted-foreground">{percentage}%</div>
               <div className="text-sm text-muted-foreground">{seconds}s</div>
+              <div className="text-sm text-muted-foreground">{percentage}%</div>
             </div>
             <Progress className="rounded-none" value={percentage} />
             {progress?.type == "done" && (
