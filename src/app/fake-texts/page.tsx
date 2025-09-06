@@ -82,8 +82,7 @@ export default function Page() {
     `bg-${gameplays[selectedVideoIndex].value}` +
     `-male-voice-${maleVoices[selectedMaleVoiceIndex].value}` +
     `-female-voice-${femaleVoices[selectedFemaleVoiceIndex].value}` +
-    `-sentiment-${sentiments[selectedSentimentIndex].value}` +
-    `-num-messages-${selectedNumMessages}.mp4`
+    `-playback-${selectedPlaybackRate}.mp4`
   const percentage =
     progress?.type === "done"
       ? 100
