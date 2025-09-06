@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/dialog"
 import { LoaderCircle } from "lucide-react"
 import Link from "next/link"
+import { MIN_MSGS } from "@/constants/numMessages"
 
 export default function Page() {
   // header
@@ -48,7 +49,9 @@ export default function Page() {
   const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
   // chat
   const [selectedSentimentIndex, setSelectedSentimentIndex] = useState<number>(0)
-  const [selectedNumMessages, setSelectedNumMessages] = useState<number | undefined>(undefined)
+  const [selectedNumMessages, setSelectedNumMessages] = useState<number>(MIN_MSGS)
+  const [systemPrompt, setSystemPrompt] = useState<string>("")
+  const [userPrompt, setUserPrompt] = useState<string>("")
   // background
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0)
   // voices
@@ -109,7 +112,9 @@ export default function Page() {
 
   const { isFetching: isMessagesFetching, refetch: messagesRefetch } = useMessages({
     sentiment: sentiments[selectedSentimentIndex].value,
-    numMessages: selectedNumMessages
+    numMessages: selectedNumMessages,
+    userPrompt: userPrompt,
+    systemPrompt: systemPrompt
   })
 
   async function handleRender() {
@@ -322,6 +327,10 @@ export default function Page() {
                   setSelectedNumMessages={setSelectedNumMessages}
                   handleGenerateMessages={loadMessages}
                   isMessagesLoading={isMessagesFetching}
+                  userPrompt={userPrompt}
+                  systemPrompt={systemPrompt}
+                  setUserPrompt={setUserPrompt}
+                  setSystemPrompt={setSystemPrompt}
                 />
               </TabsContent>
 

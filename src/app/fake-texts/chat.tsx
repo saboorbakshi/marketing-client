@@ -16,6 +16,7 @@ import { sentiments } from "@/constants/sentiments"
 import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
 import { LoaderCircle } from "lucide-react"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 
 export function Chat({
   messages,
@@ -28,7 +29,11 @@ export function Chat({
   selectedNumMessages,
   setSelectedNumMessages,
   handleGenerateMessages,
-  isMessagesLoading
+  isMessagesLoading,
+  systemPrompt,
+  setSystemPrompt,
+  userPrompt,
+  setUserPrompt
 }: {
   // eslint-disable-next-line
   messages: any[]
@@ -38,10 +43,14 @@ export function Chat({
   setSelectedNameIndex: (index: number) => void
   selectedSentimentIndex: number
   setSelectedSentimentIndex: (index: number) => void
-  selectedNumMessages: number | undefined
-  setSelectedNumMessages: (numMessages: number | undefined) => void
+  selectedNumMessages: number
+  setSelectedNumMessages: (numMessages: number) => void
   handleGenerateMessages: () => void
   isMessagesLoading: boolean
+  systemPrompt: string
+  setSystemPrompt: (value: string) => void
+  userPrompt: string
+  setUserPrompt: (value: string) => void
 }) {
   return (
     <div className="h-full grid grid-cols-2 p-8 gap-4">
@@ -73,11 +82,11 @@ export function Chat({
           <Input
             placeholder={`Number of messages (${MIN_MSGS}-${MAX_MSGS})`}
             type="number"
-            value={selectedNumMessages ?? MIN_MSGS}
+            value={selectedNumMessages}
             onChange={(e) =>
               setSelectedNumMessages(
                 e.target.value === ""
-                  ? undefined
+                  ? MIN_MSGS
                   : isNaN(Number(e.target.value))
                     ? MIN_MSGS
                     : Number(e.target.value)
@@ -86,6 +95,10 @@ export function Chat({
             min={MIN_MSGS}
             max={MAX_MSGS}
           />
+          <Label>System prompt</Label>
+          <Textarea value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)}></Textarea>
+          <Label>User prompt</Label>
+          <Textarea value={userPrompt} onChange={(e) => setUserPrompt(e.target.value)}></Textarea>
           <Button
             onClick={handleGenerateMessages}
             className="w-full"
@@ -101,7 +114,7 @@ export function Chat({
         </div>
 
         <div className="flex flex-col gap-4">
-          <Label>Profile name and picture</Label>
+          <Label>Name</Label>
           <Select
             value={selectedNameIndex.toString()}
             onValueChange={(value) => setSelectedNameIndex(Number(value))}
@@ -117,7 +130,8 @@ export function Chat({
               ))}
             </SelectContent>
           </Select>
-          <div className="grid grid-cols-4 gap-4 mb-2">
+          <Label>Profile</Label>
+          <div className="grid grid-cols-6 gap-4 mb-2">
             {avatars.map((avatar, index) => (
               <img
                 key={index}

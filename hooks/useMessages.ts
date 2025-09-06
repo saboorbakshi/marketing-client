@@ -15,8 +15,10 @@ export type MultilingualMessage = {
 }
 
 export type MessagesQuery = {
-  sentiment?: string
-  numMessages?: number
+  sentiment: string
+  numMessages: number
+  userPrompt: string
+  systemPrompt: string
 }
 
 export type MessagesResponse = {
@@ -25,25 +27,16 @@ export type MessagesResponse = {
 }
 
 export function useMessages(query: MessagesQuery) {
-  const params = new URLSearchParams()
-
-  if (query.sentiment) {
-    params.set("sentiment", query.sentiment)
-  }
-
-  if (query.numMessages) {
-    params.set("num_messages", String(query.numMessages))
-  }
-
-  let URL = "/fake-text-video/messages"
-  const queryString = params.toString()
-  if (queryString) {
-    URL += `?${queryString}`
-  }
-
   return useQuery<MessagesResponse>({
-    queryKey: ["messages", query.sentiment, query.numMessages],
-    queryFn: () => request<MessagesResponse>(URL),
-    enabled: false
+    queryKey: ["messages", query.sentiment, query.numMessages, query.systemPrompt, query.userPrompt],
+    queryFn: () =>
+      request<MessagesResponse>("/fake-text-video/messages", {
+        method: "POST",
+        body: JSON.stringify(query),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }),
+    enabled: false,
   })
 }
