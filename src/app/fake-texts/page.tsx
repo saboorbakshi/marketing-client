@@ -159,6 +159,7 @@ export default function Page() {
 
   const loadMessages = async () => {
     const { data, error } = await messagesRefetch()
+    console.log(data)
     if (error) {
       console.error("Failed to fetch messages", error)
       return
@@ -413,7 +414,7 @@ export default function Page() {
           </div>
         </div>
 
-        <DialogContent className="sm:max-w-[580px]" showCloseButton={false}>
+        <DialogContent showCloseButton={false}>
           <DialogTitle className="font-normal text-lg">Rendering Video</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
             Rendering your video on AWS Lambda. Once complete, make sure to download or click
