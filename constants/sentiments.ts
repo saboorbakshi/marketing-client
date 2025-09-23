@@ -1,8 +1,8 @@
 export const sentiments = [
   {
-    value: "normal",
-    label: "Normal",
-    emoji: "😍"
+    value: "flirty",
+    label: "Flirty",
+    emoji: "😘"
   },
   {
     value: "funny",

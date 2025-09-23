@@ -42,6 +42,8 @@ import {
 import { LoaderCircle } from "lucide-react"
 import Link from "next/link"
 import { MIN_MSGS } from "@/constants/numMessages"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 
 export default function Page() {
   // header
@@ -155,6 +157,13 @@ export default function Page() {
     if (progress?.type === "done" && progress.url) {
       window.open(progress.url, "_blank")
     }
+  }
+
+  const handleRandomize = () => {
+    setSelectedSentimentIndex(Math.floor(Math.random() * 3))  // 0–2
+    setSelectedMaleVoiceIndex(Math.floor(Math.random() * 2))  // 0–3
+    setSelectedFemaleVoiceIndex(Math.floor(Math.random() * 2)) // 0–3
+    setSelectedVideoIndex(Math.floor(Math.random() * 18))    // 0–17
   }
 
   const loadMessages = async () => {
@@ -311,6 +320,7 @@ export default function Page() {
               <TabsTrigger value="prompt">Chat</TabsTrigger>
               <TabsTrigger value="background">Background</TabsTrigger>
               <TabsTrigger value="audio">Audio</TabsTrigger>
+              <TabsTrigger value="prompts">Prompts</TabsTrigger>
             </TabsList>
 
             <div className="flex-1 min-h-0">
@@ -327,10 +337,6 @@ export default function Page() {
                   setSelectedNumMessages={setSelectedNumMessages}
                   handleGenerateMessages={loadMessages}
                   isMessagesLoading={isMessagesFetching}
-                  userPrompt={userPrompt}
-                  systemPrompt={systemPrompt}
-                  setUserPrompt={setUserPrompt}
-                  setSystemPrompt={setSystemPrompt}
                 />
               </TabsContent>
 
@@ -358,11 +364,20 @@ export default function Page() {
                   />
                 </div>
               </TabsContent>
+
+              <TabsContent value="prompts">
+                <div className="flex flex-col p-8 gap-4">
+                  <Label>System prompt</Label>
+                  <Textarea className="h-96" value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)}></Textarea>
+                  <Label>User prompt</Label>
+                  <Textarea className="h-96" value={userPrompt} onChange={(e) => setUserPrompt(e.target.value)}></Textarea>
+                </div>
+              </TabsContent>
             </div>
           </Tabs>
 
           <div className="flex gap-4 px-8 py-4 border-t border-sidebar-border bg-background">
-            <Button variant="secondary" size="lg" className="flex-1">
+            <Button variant="secondary" size="lg" className="flex-1" onClick={handleRandomize}>
               Randomize
             </Button>
             <Button

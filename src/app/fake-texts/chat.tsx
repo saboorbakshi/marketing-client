@@ -16,7 +16,6 @@ import { sentiments } from "@/constants/sentiments"
 import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
 import { LoaderCircle } from "lucide-react"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 
 export function Chat({
   messages,
@@ -29,11 +28,7 @@ export function Chat({
   selectedNumMessages,
   setSelectedNumMessages,
   handleGenerateMessages,
-  isMessagesLoading,
-  systemPrompt,
-  setSystemPrompt,
-  userPrompt,
-  setUserPrompt
+  isMessagesLoading
 }: {
   // eslint-disable-next-line
   messages: any[]
@@ -47,10 +42,6 @@ export function Chat({
   setSelectedNumMessages: (numMessages: number) => void
   handleGenerateMessages: () => void
   isMessagesLoading: boolean
-  systemPrompt: string
-  setSystemPrompt: (value: string) => void
-  userPrompt: string
-  setUserPrompt: (value: string) => void
 }) {
   return (
     <div className="h-full grid grid-cols-2 p-8 gap-4">
@@ -76,7 +67,7 @@ export function Chat({
               ))}
             </SelectContent>
           </Select>
-          <Label>
+          {/* <Label>
             Number of messages ({MIN_MSGS}-{MAX_MSGS})
           </Label>
           <Input
@@ -94,16 +85,13 @@ export function Chat({
             }
             min={MIN_MSGS}
             max={MAX_MSGS}
-          />
-          <Label>System prompt</Label>
-          <Textarea value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)}></Textarea>
-          <Label>User prompt</Label>
-          <Textarea value={userPrompt} onChange={(e) => setUserPrompt(e.target.value)}></Textarea>
+          /> */}
           <Button
             onClick={handleGenerateMessages}
             className="w-full"
             disabled={isMessagesLoading}
             variant="secondary"
+            size="lg"
           >
             {isMessagesLoading ? (
               <LoaderCircle className="animate-spin"></LoaderCircle>
