@@ -1,6 +1,6 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
+// import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import { avatars } from "@/constants/avatars"
 import { Message } from "@/src/remotion/Composition/Message"
 import { names } from "@/constants/names"
 import { sentiments } from "@/constants/sentiments"
-import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
+// import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
 import { LoaderCircle } from "lucide-react"
 import { Label } from "@/components/ui/label"
 
