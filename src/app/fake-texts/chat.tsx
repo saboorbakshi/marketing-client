@@ -47,26 +47,6 @@ export function Chat({
     <div className="h-full grid grid-cols-2 p-8 gap-4">
       <div className="w-full flex flex-col gap-20">
         <div className="flex flex-col gap-4">
-          <Label>Sentiment</Label>
-          <Select
-            value={selectedSentimentIndex.toString()}
-            onValueChange={(value) => setSelectedSentimentIndex(Number(value))}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Sentiment" />
-            </SelectTrigger>
-            <SelectContent>
-              {sentiments.map((sentiment, index) => (
-                <SelectItem
-                  key={index}
-                  value={index.toString()}
-                  className="flex items-center gap-2"
-                >
-                  {sentiment.emoji} <span>{sentiment.label}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
           {/* <Label>
             Number of messages ({MIN_MSGS}-{MAX_MSGS})
           </Label>
@@ -102,6 +82,26 @@ export function Chat({
         </div>
 
         <div className="flex flex-col gap-4">
+          <Label>Sentiment</Label>
+          <Select
+            value={selectedSentimentIndex.toString()}
+            onValueChange={(value) => setSelectedSentimentIndex(Number(value))}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Sentiment" />
+            </SelectTrigger>
+            <SelectContent>
+              {sentiments.map((sentiment, index) => (
+                <SelectItem
+                  key={index}
+                  value={index.toString()}
+                  className="flex items-center gap-2"
+                >
+                  {sentiment.emoji} <span>{sentiment.label}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Label>Name</Label>
           <Select
             value={selectedNameIndex.toString()}

@@ -41,6 +41,7 @@ export const AppScreen = ({
     >
       <div className="flex items-center justify-between">
         <Icon src="/icons/app-arrow-right.svg" />
+        <Img src={staticFile("/logo.png")} style={{ width: ICON_SIZE * 2, height: ICON_SIZE * 2 }}></Img>
         <Icon src="/icons/app-add.svg" />
       </div>
       <div className="w-full bg-whatsapp rounded-[48px] mb-6 p-6">
