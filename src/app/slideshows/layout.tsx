@@ -1,3 +1,10 @@
+import { Toaster } from "@/components/ui/sonner"
+
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return (
+    <>
+      <Toaster />
+      {children}
+    </>
+  )
 }

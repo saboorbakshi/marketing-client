@@ -44,6 +44,7 @@ import Link from "next/link"
 import { MIN_MSGS } from "@/constants/numMessages"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { toast } from "sonner"
 
 export default function Page() {
   // header
@@ -164,6 +165,24 @@ export default function Page() {
     setSelectedMaleVoiceIndex(Math.floor(Math.random() * 2))  // 0–3
     setSelectedFemaleVoiceIndex(Math.floor(Math.random() * 2)) // 0–3
     setSelectedVideoIndex(Math.floor(Math.random() * 18))    // 0–17
+    setSelectedAvatarSrc(avatars[(Math.floor(Math.random() * 6))].src) // 0-5
+    setSelectedNameIndex(Math.floor(Math.random() * 8)) // 0-7
+
+    const title = "Randomized selections"
+    const desc = "Sentiment, voices, background video, profile picture, and name have been randomized."
+
+    toast(title, {
+      description: (<span className="text-muted-foreground">{desc}</span>),
+      duration: 2000,
+      style: {
+        borderRadius: "0",
+        boxShadow: "none",
+        fontSize: "14px",
+        fontWeight: 400,
+        fontFamily: "Manrope, sans-serif",
+      },
+      position: "bottom-left"
+    })      
   }
 
   const loadMessages = async () => {
