@@ -180,7 +180,7 @@ export default function Page() {
 
     const title = "Randomized selections"
     const desc =
-      "Selections have been randomized. Randomizing audio does not affect the previewed video."
+      "Selections have been randomized. Randomizing audio does not affect the generated video."
 
     toast(title, {
       description: <span className="text-muted-foreground">{desc}</span>,
@@ -492,7 +492,7 @@ export default function Page() {
               {isAudioBatchFetching || isAudioSingleFetching ? (
                 <LoaderCircle className="animate-spin"></LoaderCircle>
               ) : (
-                "Preview"
+                "Generate video"
               )}
             </Button>
           </div>
@@ -526,7 +526,7 @@ export default function Page() {
                 onClick={handleRender}
                 disabled={messages.length == 0 || audios.length == 0}
               >
-                Render
+                Download video
               </Button>
             </DialogTrigger>
           </div>
