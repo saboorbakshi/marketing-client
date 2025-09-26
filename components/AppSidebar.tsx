@@ -35,7 +35,7 @@ export function AppSidebar() {
                 return (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton asChild isActive={isActive} className="px-4 h-12">
-                      <Link href={item.href}>
+                      <Link href={item.href} >
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>

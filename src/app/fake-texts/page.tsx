@@ -13,10 +13,9 @@ import { maleVoices, femaleVoices } from "@/constants/voices"
 import { RemotionPlayer } from "@/components/RemotionPlayer"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import Background from "./background"
 import { gameplays } from "@/constants/gameplays"
 import { AudioOptions } from "@/components/AudioOptions"
-import { Chat } from "./chat"
+import { Messages } from "./messages"
 import { avatars } from "@/constants/avatars"
 import { AudioResponse, useAudioSingle } from "@/hooks/useAudioSingle"
 import { useAudioBatch } from "@/hooks/useAudioBatch"
@@ -41,10 +40,21 @@ import {
 } from "@/components/ui/dialog"
 import { LoaderCircle } from "lucide-react"
 import Link from "next/link"
-import { MIN_MSGS } from "@/constants/numMessages"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "sonner"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select"
+import { names } from "@/constants/names"
+import SentimentSelector from "@/components/SentimentSelector"
+import VideoCard from "@/components/VideoCard"
+
+const DEFAULT_TOTAL_FRAMES = 120
 
 export default function Page() {
   // header
@@ -52,7 +62,7 @@ export default function Page() {
   const [selectedAvatarSrc, setSelectedAvatarSrc] = useState<string>(avatars[0].src)
   // chat
   const [selectedSentimentIndex, setSelectedSentimentIndex] = useState<number>(0)
-  const [selectedNumMessages, setSelectedNumMessages] = useState<number>(MIN_MSGS)
+  // const [selectedNumMessages, setSelectedNumMessages] = useState<number>(MIN_MSGS)
   const [systemPrompt, setSystemPrompt] = useState<string>("")
   const [userPrompt, setUserPrompt] = useState<string>("")
   // background
@@ -72,7 +82,7 @@ export default function Page() {
   const [selectedPlaybackRate, setSelectedPlaybackRate] = useState(PLAYBACK_RATES[0])
   const [scheduledGroups, setScheduledGroups] = useState<ScheduledGroup[]>([])
   const [groupDurationsInFrames, setGroupDurationsInFrames] = useState<number[]>([])
-  const [totalFrames, setTotalFrames] = useState(120)
+  const [totalFrames, setTotalFrames] = useState(DEFAULT_TOTAL_FRAMES)
   const [sentimentEmoji, setSentimentEmoji] = useState<string>(
     sentiments[selectedSentimentIndex].emoji
   )
@@ -114,7 +124,7 @@ export default function Page() {
 
   const { isFetching: isMessagesFetching, refetch: messagesRefetch } = useMessages({
     sentiment: sentiments[selectedSentimentIndex].value,
-    numMessages: selectedNumMessages,
+    numMessages: 0,
     userPrompt: userPrompt,
     systemPrompt: systemPrompt
   })
@@ -161,31 +171,40 @@ export default function Page() {
   }
 
   const handleRandomize = () => {
-    setSelectedSentimentIndex(Math.floor(Math.random() * 3))  // 0–2
-    setSelectedMaleVoiceIndex(Math.floor(Math.random() * 2))  // 0–3
+    setSelectedSentimentIndex(Math.floor(Math.random() * 3)) // 0–2
+    setSelectedMaleVoiceIndex(Math.floor(Math.random() * 2)) // 0–3
     setSelectedFemaleVoiceIndex(Math.floor(Math.random() * 2)) // 0–3
-    setSelectedVideoIndex(Math.floor(Math.random() * 18))    // 0–17
-    setSelectedAvatarSrc(avatars[(Math.floor(Math.random() * 6))].src) // 0-5
+    setSelectedVideoIndex(Math.floor(Math.random() * 18)) // 0–17
+    setSelectedAvatarSrc(avatars[Math.floor(Math.random() * 6)].src) // 0-5
     setSelectedNameIndex(Math.floor(Math.random() * 8)) // 0-7
 
     const title = "Randomized selections"
-    const desc = "Sentiment, voices, background video, profile picture, and name have been randomized."
+    const desc =
+      "Selections have been randomized. Randomizing audio does not affect the previewed video."
 
     toast(title, {
-      description: (<span className="text-muted-foreground">{desc}</span>),
+      description: <span className="text-muted-foreground">{desc}</span>,
       duration: 2000,
       style: {
         borderRadius: "0",
         boxShadow: "none",
         fontSize: "14px",
         fontWeight: 400,
-        fontFamily: "Manrope, sans-serif",
+        fontFamily: "Manrope, sans-serif"
       },
       position: "bottom-left"
-    })      
+    })
   }
 
   const loadMessages = async () => {
+    setMessages([])
+    setHighlightIndex(null)
+    setCallout(null)
+    setScheduledGroups([])
+    setGroupDurationsInFrames([])
+    setTotalFrames(DEFAULT_TOTAL_FRAMES)
+    setCalloutPlacement(null)
+
     const { data, error } = await messagesRefetch()
     console.log(data)
     if (error) {
@@ -240,6 +259,15 @@ export default function Page() {
 
   const handlePreview = async () => {
     const { clips, calloutClip } = await loadAudios()
+
+    console.log("Before audio check:", {
+      clips,
+      clipsLength: clips?.length,
+      calloutClip,
+      selectedMaleVoiceIndex,
+      selectedFemaleVoiceIndex
+    })
+    
     if (!clips?.length || !calloutClip) {
       console.log("Audio clips or callout clip unavailable")
       return
@@ -334,62 +362,118 @@ export default function Page() {
       {/* Left column */}
       <Dialog>
         <div className="flex flex-col h-dvh w-[65%] border-r border-sidebar-border">
-          <Tabs defaultValue="prompt" className="flex h-full min-h-0 flex-col gap-0">
+          <Tabs defaultValue="prompts" className="flex h-full min-h-0 flex-col gap-0">
             <TabsList className="h-navbar w-full shrink-0">
-              <TabsTrigger value="prompt">Chat</TabsTrigger>
-              <TabsTrigger value="background">Background</TabsTrigger>
-              <TabsTrigger value="audio">Audio</TabsTrigger>
               <TabsTrigger value="prompts">Prompts</TabsTrigger>
+              <TabsTrigger value="selections">Selections</TabsTrigger>
+              <TabsTrigger value="messages">Messages</TabsTrigger>
             </TabsList>
 
             <div className="flex-1 min-h-0">
-              <TabsContent value="prompt" className="h-full overflow-auto">
-                <Chat
+              <TabsContent value="messages" className="h-full overflow-auto">
+                <Messages
                   messages={messages}
-                  selectedAvatarSrc={selectedAvatarSrc}
-                  setSelectedAvatarSrc={setSelectedAvatarSrc}
-                  selectedNameIndex={selectedNameIndex}
-                  setSelectedNameIndex={setSelectedNameIndex}
-                  selectedSentimentIndex={selectedSentimentIndex}
-                  setSelectedSentimentIndex={setSelectedSentimentIndex}
-                  selectedNumMessages={selectedNumMessages}
-                  setSelectedNumMessages={setSelectedNumMessages}
                   handleGenerateMessages={loadMessages}
                   isMessagesLoading={isMessagesFetching}
                 />
               </TabsContent>
 
-              <TabsContent value="background" className="h-full overflow-auto">
-                <Background
-                  gameplays={gameplays}
-                  selectedVideoIndex={selectedVideoIndex}
-                  handleVideoSelect={setSelectedVideoIndex}
-                ></Background>
-              </TabsContent>
-
-              <TabsContent value="audio" className="h-full overflow-auto">
+              <TabsContent value="selections" className="h-full overflow-auto">
                 <div className="flex flex-col gap-12 p-8">
+                  <div className="flex flex-col gap-4">
+                    <Label>Sentiment</Label>
+                    <SentimentSelector
+                      selectedSentimentIndex={selectedSentimentIndex}
+                      onSelect={setSelectedSentimentIndex}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-4">
+                      <Label>Name</Label>
+                      <Select
+                        value={selectedNameIndex.toString()}
+                        onValueChange={(value) => setSelectedNameIndex(Number(value))}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Name" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {names.map((name, index) => (
+                            <SelectItem key={index} value={index.toString()}>
+                              {name.meaning}&nbsp;&nbsp;({name.label})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-4">
+                    <Label>Profile</Label>
+                    <div className="grid grid-cols-8 gap-4 mb-2">
+                      {avatars.map((avatar, index) => (
+                        <img
+                          key={index}
+                          src={avatar.src}
+                          alt="Profile picture"
+                          className={`w-full h-auto object-cover aspect-square cursor-pointer ${
+                            selectedAvatarSrc === avatar.src
+                              ? "outline-2 outline-offset-[2.5px] outline-black"
+                              : ""
+                          }`}
+                          onClick={() => setSelectedAvatarSrc(avatar.src)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
                   <AudioOptions
                     title="Male voice"
                     voices={maleVoices}
                     selectedVoiceIndex={selectedMaleVoiceIndex}
                     onSelectVoiceIndex={setSelectedMaleVoiceIndex}
                   />
+
                   <AudioOptions
                     title="Female voice"
                     voices={femaleVoices}
                     selectedVoiceIndex={selectedFemaleVoiceIndex}
                     onSelectVoiceIndex={setSelectedFemaleVoiceIndex}
                   />
+
+                  <div className="flex flex-col gap-4">
+                    <div className="text-lg">Background</div>
+                    <div className="grid grid-cols-6 gap-4">
+                      {gameplays.map((video, index) => (
+                        <VideoCard
+                          key={index}
+                          video={video}
+                          isSelected={selectedVideoIndex === index}
+                          onSelect={() => setSelectedVideoIndex(index)}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </TabsContent>
 
-              <TabsContent value="prompts">
-                <div className="flex flex-col p-8 gap-4">
-                  <Label>System prompt</Label>
-                  <Textarea className="h-96" value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)}></Textarea>
-                  <Label>User prompt</Label>
-                  <Textarea className="h-96" value={userPrompt} onChange={(e) => setUserPrompt(e.target.value)}></Textarea>
+              <TabsContent value="prompts" className="h-full overflow-auto">
+                <div className="grid grid-cols-2 p-8 gap-4">
+                  <div className="flex flex-col gap-4">
+                    <Label className="text-md">System prompt</Label>
+                    <Textarea
+                      value={systemPrompt}
+                      onChange={(e) => setSystemPrompt(e.target.value)}
+                    ></Textarea>
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    <Label className="text-md">User prompt</Label>
+                    <Textarea
+                      value={userPrompt}
+                      onChange={(e) => setUserPrompt(e.target.value)}
+                    ></Textarea>
+                  </div>
                 </div>
               </TabsContent>
             </div>

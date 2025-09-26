@@ -15,7 +15,7 @@ export function AudioOptions({
 }: AudioOptionsProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="text-xl">{title}</div>
+      <div className="text-lg">{title}</div>
       <div className="grid grid-cols-2 gap-4">
         {voices.map((voice, index) => (
           <AudioOption

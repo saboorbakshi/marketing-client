@@ -31,7 +31,7 @@ export default function VideoCard({ video, isSelected = false, onSelect }: Video
 
   return (
     <div
-      className={`relative w-full overflow-hidden cursor-pointer ${isSelected ? "outline-3 outline-offset-3 outline-black" : ""}`}
+      className={`relative w-full overflow-hidden cursor-pointer ${isSelected ? "outline-2 outline-offset-[2.5px] outline-black" : ""}`}
       style={{ aspectRatio: "1080/1920" }}
       onPointerEnter={() => setHovering(true)}
       onPointerLeave={() => setHovering(false)}
