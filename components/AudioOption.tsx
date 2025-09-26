@@ -61,7 +61,7 @@ export function AudioOption({ label, isSelected, onClick, audioSrc }: AudioOptio
           : "text-muted-foreground hover:bg-accent hover:text-foreground"
       )}
     >
-      <div>{label}</div>
+      <div className="text-sm">{label}</div>
 
       <button
         type="button"

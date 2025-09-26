@@ -3,7 +3,8 @@ import { loadFont } from "@remotion/fonts"
 import { MessageRole } from "@/hooks/useMessages"
 import { Message } from "./Message"
 
-const ICON_SIZE = 40
+const ICON_SIZE = 44
+const LOGO_SIZE = 80
 const SF_ARABIC_ROUNDED = "SF-Arabic-Rounded"
 
 loadFont({
@@ -14,7 +15,10 @@ loadFont({
 
 const Icon: React.FC<{ src: string }> = ({ src }) => {
   return (
-    <div className="bg-[#F2F2F2] rounded-full p-5">
+    <div
+      style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
+      className="flex items-center justify-center bg-[#F2F2F2] rounded-full"
+    >
       <Img src={staticFile(src)} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
     </div>
   )
@@ -40,8 +44,11 @@ export const AppScreen = ({
       className="w-full flex flex-col gap-8 p-12 bg-white"
     >
       <div className="flex items-center justify-between">
-        <Icon src="/icons/app-arrow-right.svg" />
-        <Img src={staticFile("/logo.png")} style={{ width: ICON_SIZE * 2, height: ICON_SIZE * 2 }}></Img>
+        <Icon src="/icons/app-chevron-right.svg" />
+        <Img
+          src={staticFile("/logo.svg")}
+          style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
+        ></Img>
         <Icon src="/icons/app-add.svg" />
       </div>
       <div className="w-full bg-whatsapp rounded-[48px] mb-6 p-6">
