@@ -174,7 +174,7 @@ export default function Page() {
     setSelectedSentimentIndex(Math.floor(Math.random() * 3)) // 0–2
     setSelectedMaleVoiceIndex(Math.floor(Math.random() * 2)) // 0–3
     setSelectedFemaleVoiceIndex(Math.floor(Math.random() * 2)) // 0–3
-    setSelectedVideoIndex(Math.floor(Math.random() * 18)) // 0–17
+    setSelectedVideoIndex(Math.floor(Math.random() * 19)) // 0–18
     setSelectedAvatarSrc(avatars[Math.floor(Math.random() * 6)].src) // 0-5
     setSelectedNameIndex(Math.floor(Math.random() * 8)) // 0-7
 
