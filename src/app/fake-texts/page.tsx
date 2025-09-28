@@ -267,7 +267,7 @@ export default function Page() {
       selectedMaleVoiceIndex,
       selectedFemaleVoiceIndex
     })
-    
+
     if (!clips?.length || !calloutClip) {
       console.log("Audio clips or callout clip unavailable")
       return

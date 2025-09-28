@@ -1,4 +1,12 @@
-import { OffthreadVideo, AbsoluteFill, Series, Audio, staticFile, Sequence } from "remotion"
+import {
+  OffthreadVideo,
+  AbsoluteFill,
+  Series,
+  Audio,
+  staticFile,
+  Sequence,
+  Img
+} from "remotion"
 import { ScheduledMessageList } from "./ScheduledMessageList"
 import { useAudioData } from "@remotion/media-utils"
 import { Header } from "./Header"
@@ -8,6 +16,8 @@ import { CHAT_SCREEN_START_Y, CHAT_SCREEN_WIDTH, FPS } from "@/constants/videoCo
 import { AppScreen } from "./AppScreen"
 import { Callout, ScheduledMessage } from "@/types"
 import { loadFont } from "@remotion/fonts"
+import { DOWNLOAD_HUBB_DURATION_MS } from "@/constants/videoConfig"
+import { toDurationInFrames } from "@/lib/helpers"
 
 const SF_ARABIC = "SF-Arabic"
 
@@ -82,6 +92,23 @@ export const Main: React.FC<{
                   />
                 </Series.Sequence>
               ))}
+
+              {/* App store preview */}
+              <Series.Sequence
+                durationInFrames={toDurationInFrames(
+                  DOWNLOAD_HUBB_DURATION_MS,
+                  selectedPlaybackRate
+                )}
+                layout="none"
+              >
+                <div className="w-full flex justify-center">
+                  <Img src={staticFile("/hubb-app-store-screenshot.png")} className="w-4/5" />
+                </div>
+                <Audio
+                  src={staticFile("/sounds/download-hubb.mp3")}
+                  playbackRate={selectedPlaybackRate}
+                />
+              </Series.Sequence>
 
               {/* App screen */}
               {callout && (

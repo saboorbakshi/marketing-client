@@ -1,4 +1,8 @@
-import { MAX_CHARS_PER_LINE, MAX_LINES_PER_SCENE } from "../constants/videoConfig"
+import {
+  DOWNLOAD_HUBB_DURATION_MS,
+  MAX_CHARS_PER_LINE,
+  MAX_LINES_PER_SCENE
+} from "../constants/videoConfig"
 import { MessageRole } from "@/hooks/useMessages"
 import { FPS } from "../constants/videoConfig"
 import emojiRegex from "emoji-regex"
@@ -159,7 +163,9 @@ export function computePlayerParameters(
 
   // Step 6: total frames
   const totalFrames =
-    groupDurationsInFrames.reduce((a, b) => a + b, 0) + calloutDurationInFrames
+    groupDurationsInFrames.reduce((a, b) => a + b, 0) +
+    calloutDurationInFrames +
+    toDurationInFrames(DOWNLOAD_HUBB_DURATION_MS)
 
   return {
     scheduledGroups,
@@ -207,7 +213,9 @@ export function rescheduleGroupsByPlaybackRate(
   )
 
   const totalFrames =
-    groupDurationsInFrames.reduce((a, b) => a + b, 0) + calloutDurationInFrames
+    groupDurationsInFrames.reduce((a, b) => a + b, 0) +
+    calloutDurationInFrames +
+    toDurationInFrames(DOWNLOAD_HUBB_DURATION_MS, playbackRate)
 
   return { rescheduledGroups, groupDurationsInFrames, totalFrames }
 }

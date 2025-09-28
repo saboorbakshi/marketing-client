@@ -21,6 +21,8 @@
     "@remotion/eslint-plugin": "4.0.332",
     "@remotion/fonts": "4.0.332",
     "@remotion/lambda": "4.0.332",
+    "@remotion/media-parser": "4.0.332",
+    "@remotion/media-utils": "4.0.332",
     "@remotion/player": "4.0.332",
     "@remotion/tailwind-v4": "4.0.332",
     "@remotion/zod-types": "4.0.332",

@@ -18,8 +18,7 @@ const defaultPlaybackRate = PLAYBACK_RATES[0]
 const defaultMessages = Array.from({ length: 30 }, (_, i) => ({
   role: i % 2 === 0 ? MessageRole.Sender : MessageRole.Receiver,
   text: i.toString(),
-  audioUrl:
-    "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/14c91b3c02f24e46ac021a16e070abd6/0.mp3",
+  audioUrl: "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/05bdf0aa8c45439f8afc84687f86d2a6/2.mp3",
   durationInFrames: 128,
   hasTail: true,
   isOnlyEmojis: false
@@ -38,7 +37,7 @@ const defaultCallout = {
     })),
   sentimentEmoji: sentiments[0].emoji,
   audioUrl:
-    "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/14c91b3c02f24e46ac021a16e070abd6/10.mp3",
+    "https://ccsqnztmzifpziwjlijp.supabase.co/storage/v1/object/public/audio-cache/05bdf0aa8c45439f8afc84687f86d2a6/2.mp3",
   durationInFrames: 60
 }
 
