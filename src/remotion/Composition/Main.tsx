@@ -12,7 +12,13 @@ import { useAudioData } from "@remotion/media-utils"
 import { Header } from "./Header"
 import { gameplays } from "@/constants/gameplays"
 import { names } from "@/constants/names"
-import { CHAT_SCREEN_START_Y, CHAT_SCREEN_WIDTH, FPS } from "@/constants/videoConfig"
+import {
+  CHAT_SCREEN_START_Y,
+  CHAT_SCREEN_WIDTH,
+  FPS,
+  FULL_SCREEN_START_Y,
+  FULL_SCREEN_WIDTH
+} from "@/constants/videoConfig"
 import { AppScreen } from "./AppScreen"
 import { Callout, ScheduledMessage } from "@/types"
 import { loadFont } from "@remotion/fonts"
@@ -37,6 +43,7 @@ export const Main: React.FC<{
   selectedVideoIndex: number
   selectedAvatarSrc: string
   selectedNameIndex: number
+  isDynamic: boolean
 }> = ({
   callout,
   preCalloutGroups,
@@ -46,7 +53,8 @@ export const Main: React.FC<{
   selectedPlaybackRate,
   selectedVideoIndex,
   selectedAvatarSrc,
-  selectedNameIndex
+  selectedNameIndex,
+  isDynamic
 }) => {
   const notificationSrc = staticFile("/sounds/notification.mp3")
   const notificationData = useAudioData(notificationSrc)
@@ -69,8 +77,8 @@ export const Main: React.FC<{
         <div className="flex items-center justify-center">
           <div
             style={{
-              marginTop: CHAT_SCREEN_START_Y,
-              width: CHAT_SCREEN_WIDTH
+              marginTop: isDynamic ? CHAT_SCREEN_START_Y : FULL_SCREEN_START_Y,
+              width: isDynamic ? CHAT_SCREEN_WIDTH : FULL_SCREEN_WIDTH
             }}
           >
             <Sequence durationInFrames={notificationData.durationInSeconds * FPS} layout="none">
@@ -87,6 +95,7 @@ export const Main: React.FC<{
                 >
                   <Header name={names[selectedNameIndex].label} avatarSrc={selectedAvatarSrc} />
                   <ScheduledMessageList
+                    isDynamic={isDynamic}
                     scheduledMessages={group}
                     playbackRate={selectedPlaybackRate}
                   />
@@ -107,6 +116,7 @@ export const Main: React.FC<{
                 <Audio
                   src={staticFile("/sounds/download-hubb.mp3")}
                   playbackRate={selectedPlaybackRate}
+                  muted={!isDynamic}
                 />
               </Series.Sequence>
 
@@ -118,7 +128,11 @@ export const Main: React.FC<{
                     messages={callout.messages}
                     sentimentEmoji={callout.sentimentEmoji}
                   />
-                  <Audio src={callout.audioUrl} playbackRate={selectedPlaybackRate} />
+                  <Audio
+                    src={callout.audioUrl}
+                    playbackRate={selectedPlaybackRate}
+                    muted={!isDynamic}
+                  />
                 </Series.Sequence>
               )}
 
@@ -131,6 +145,7 @@ export const Main: React.FC<{
                 >
                   <Header name={names[selectedNameIndex].label} avatarSrc={selectedAvatarSrc} />
                   <ScheduledMessageList
+                    isDynamic={isDynamic}
                     scheduledMessages={group}
                     playbackRate={selectedPlaybackRate}
                   />

@@ -52,6 +52,7 @@ const calculateMetadata: CalculateMetadataFunction<any> = async ({ props }) => {
   const nameIndex = props?.nameIndex ?? defaultNameIndex
   const callout = props?.callout ?? defaultCallout
   const calloutDurationMs = props?.calloutDurationMs ?? 30
+  const isDynamic = props?.isDynamic ?? true
 
   const calloutDurationInFrames = toDurationInFrames(calloutDurationMs, playbackRate)
   const { scheduledGroups, groupDurationsInFrames, totalFrames, calloutPlacement } =
@@ -81,7 +82,8 @@ const calculateMetadata: CalculateMetadataFunction<any> = async ({ props }) => {
       selectedPlaybackRate: playbackRate,
       selectedVideoIndex: videoIndex,
       selectedAvatarSrc: avatarSrc,
-      selectedNameIndex: nameIndex
+      selectedNameIndex: nameIndex,
+      isDynamic: isDynamic
     }
   }
 }
@@ -124,7 +126,8 @@ export const RemotionRoot: React.FC = () => {
         selectedPlaybackRate: defaultPlaybackRate,
         selectedVideoIndex: defaultVideoIndex,
         selectedAvatarSrc: defaultAvatarSrc,
-        selectedNameIndex: defaultNameIndex
+        selectedNameIndex: defaultNameIndex,
+        isDynamic: false
       }}
       calculateMetadata={calculateMetadata}
     />

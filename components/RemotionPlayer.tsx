@@ -20,6 +20,7 @@ interface RemotionPlayerProps {
     selectedVideoIndex: number
     selectedAvatarSrc: string
     selectedNameIndex: number
+    isDynamic: boolean
   }
   durationInFrames: number
 }

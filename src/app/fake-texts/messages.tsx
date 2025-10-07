@@ -1,39 +1,58 @@
 "use client"
 
+import Selector from "@/components/Selector"
 // import { Input } from "@/components/ui/input"
 // import { MIN_MSGS, MAX_MSGS } from "@/constants/numMessages"
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
 import { Message } from "@/src/remotion/Composition/Message"
 import { LoaderCircle } from "lucide-react"
+
+const FORMATS = [
+  { value: "dynamic", label: "Dynamic & Windowed" },
+  { value: "static", label: "Static & Fullscreen" }
+]
 
 export function Messages({
   messages,
   handleGenerateMessages,
-  isMessagesLoading
+  isMessagesLoading,
+  isDynamic,
+  setIsDynamic
 }: {
   // eslint-disable-next-line
   messages: any[]
   handleGenerateMessages: () => void
   isMessagesLoading: boolean
+  isDynamic: boolean
+  setIsDynamic: (isDynamic: boolean) => void
 }) {
   return (
     <div className="h-full grid grid-cols-2 p-8 gap-4">
-      <div className="w-full flex flex-col gap-20">
+      <div className="w-full flex flex-col justify-between">
         <div className="flex flex-col gap-4">
-          <Button
-            onClick={handleGenerateMessages}
-            className="w-full"
-            disabled={isMessagesLoading}
-            variant="secondary"
-            size="lg"
-          >
-            {isMessagesLoading ? (
-              <LoaderCircle className="animate-spin"></LoaderCircle>
-            ) : (
-              "Generate messages"
-            )}
-          </Button>
+          <Label>Format</Label>
+          <Selector
+            options={FORMATS}
+            getLabel={(format) => format.label}
+            selected={isDynamic ? FORMATS[0] : FORMATS[1]}
+            onSelect={() => setIsDynamic(!isDynamic)}
+          />
         </div>
+
+        <Button
+          onClick={handleGenerateMessages}
+          className="w-full"
+          disabled={isMessagesLoading}
+          variant="secondary"
+          size="lg"
+        >
+          {isMessagesLoading ? (
+            <LoaderCircle className="animate-spin"></LoaderCircle>
+          ) : (
+            "Generate messages"
+          )}
+        </Button>
       </div>
 
       <div className="h-full flex items-center justify-center">

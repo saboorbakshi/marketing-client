@@ -23,7 +23,6 @@ import { useMessages } from "@/hooks/useMessages"
 import { splitTextByLength } from "../../../lib/helpers"
 import { MAX_CHARS_PER_LINE, PLAYBACK_RATES } from "@/constants/videoConfig"
 import { sentiments } from "@/constants/sentiments"
-import PlaybackRateSelector from "@/components/PlaybackRateSelector"
 import { CALLOUT_MSG_COUNT, CALLOUT_PREFIX, CALLOUT_VOICE } from "@/constants/calloutConfig"
 import { Callout, CalloutPlacement, ScheduledGroup } from "@/types"
 import { useRenderVideo } from "@/hooks/useRenderVideo"
@@ -51,8 +50,8 @@ import {
   SelectValue
 } from "@/components/ui/select"
 import { names } from "@/constants/names"
-import SentimentSelector from "@/components/SentimentSelector"
 import VideoCard from "@/components/VideoCard"
+import Selector from "@/components/Selector"
 
 const DEFAULT_TOTAL_FRAMES = 120
 
@@ -76,6 +75,7 @@ export default function Page() {
   const [audios, setAudios] = useState<AudioResponse[]>([])
   const [calloutAudio, setCalloutAudio] = useState<AudioResponse | null>(null)
   // player
+  const [isDynamic, setIsDynamic] = useState<boolean>(true)
   const [highlightIndex, setHighlightIndex] = useState<number | null>(null)
   const [callout, setCallout] = useState<Callout | null>(null)
   const [calloutPlacement, setCalloutPlacement] = useState<CalloutPlacement | null>(null)
@@ -370,11 +370,13 @@ export default function Page() {
             </TabsList>
 
             <div className="flex-1 min-h-0">
-              <TabsContent value="messages" className="h-full overflow-auto">
+              <TabsContent value="messages" className="h-full">
                 <Messages
                   messages={messages}
                   handleGenerateMessages={loadMessages}
                   isMessagesLoading={isMessagesFetching}
+                  isDynamic={isDynamic}
+                  setIsDynamic={setIsDynamic}
                 />
               </TabsContent>
 
@@ -382,9 +384,13 @@ export default function Page() {
                 <div className="flex flex-col gap-12 p-8">
                   <div className="flex flex-col gap-4">
                     <Label>Sentiment</Label>
-                    <SentimentSelector
-                      selectedSentimentIndex={selectedSentimentIndex}
-                      onSelect={setSelectedSentimentIndex}
+                    <Selector
+                      options={sentiments}
+                      getLabel={(sentiment) => `${sentiment.emoji} ${sentiment.label}`}
+                      selected={sentiments[selectedSentimentIndex]}
+                      onSelect={(sentiment) =>
+                        setSelectedSentimentIndex(sentiments.indexOf(sentiment))
+                      }
                     />
                   </div>
 
@@ -481,7 +487,7 @@ export default function Page() {
 
           <div className="flex gap-4 px-8 py-4 border-t border-sidebar-border bg-background">
             <Button variant="secondary" size="lg" className="flex-1" onClick={handleRandomize}>
-              Randomize
+              Randomize selections
             </Button>
             <Button
               size="lg"
@@ -511,12 +517,16 @@ export default function Page() {
                 selectedPlaybackRate: selectedPlaybackRate,
                 selectedVideoIndex: selectedVideoIndex,
                 selectedAvatarSrc: selectedAvatarSrc,
-                selectedNameIndex: selectedNameIndex
+                selectedNameIndex: selectedNameIndex,
+                isDynamic: isDynamic
               }}
               durationInFrames={totalFrames}
             />
-            <PlaybackRateSelector
-              selectedPlaybackRate={selectedPlaybackRate}
+            <Selector
+              className="grid-cols-4"
+              options={PLAYBACK_RATES}
+              getLabel={(playbackRate) => `${playbackRate}x`}
+              selected={selectedPlaybackRate}
               onSelect={handlePlaybackRateSelect}
             />
             <DialogTrigger asChild>
